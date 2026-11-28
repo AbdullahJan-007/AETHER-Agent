@@ -100,10 +100,15 @@ export function ChatInput({
   }, [input]);
 
   return (
-    <div className="p-2.5 sm:p-4 bg-white/85 border-t border-stone-200/80 backdrop-blur-md shrink-0">
+    <div className="px-2.5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-4 bg-white/85 border-t border-stone-200/80 backdrop-blur-md shrink-0">
+      <div className="max-w-3xl mx-auto">
       {/* Mode bar & Quick buttons */}
-      <div className="flex items-center justify-between gap-2 mb-2 overflow-x-auto pb-0.5">
-        <div className="flex items-center gap-1 p-0.5 bg-stone-100/80 rounded-xl border border-stone-200/60 shrink-0">
+      <div className="flex items-center justify-between gap-2 mb-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div
+          className="flex items-center gap-1 p-0.5 bg-stone-100/80 rounded-xl border border-stone-200/60 shrink-0"
+          role="group"
+          aria-label="Agent mode"
+        >
           {(
             [
               { id: "build", label: "Build", icon: Hammer },
@@ -118,14 +123,15 @@ export function ChatInput({
               <button
                 key={m.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onModeChange(m.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
                     ? "bg-white text-stone-900 shadow-2xs font-semibold"
-                    : "text-stone-500 hover:text-stone-800"
+                    : "text-stone-600 hover:text-stone-900"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-orange-500" : "text-stone-400"}`} strokeWidth={1.9} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-orange-500" : "text-stone-500"}`} strokeWidth={1.9} aria-hidden="true" />
                 <span>{m.label}</span>
               </button>
             );
@@ -197,22 +203,25 @@ export function ChatInput({
           <button
             type="button"
             onClick={onStopGeneration}
-            className="p-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
+            className="p-2.5 sm:p-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
+            aria-label="Stop generation"
             title="Stop generation"
           >
-            <Square className="w-4 h-4 fill-current" />
+            <Square className="w-4 h-4 fill-current" aria-hidden="true" />
           </button>
         ) : (
           <button
             type="button"
             onClick={() => handleSubmit()}
             disabled={!input.trim() && attachments.length === 0}
-            className="p-2 bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-600 hover:to-rose-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+            className="p-2.5 sm:p-2 bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-600 hover:to-rose-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
+            aria-label="Send message"
             title="Send message (Enter)"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
+      </div>
       </div>
     </div>
   );

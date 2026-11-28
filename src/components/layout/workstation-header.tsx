@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FolderCode,
   FileDiff,
@@ -51,6 +51,18 @@ export function WorkstationHeader({
 
   const activeModelMeta =
     AVAILABLE_MODELS.find((m) => m.id === selectedModel) || AVAILABLE_MODELS[0];
+
+  useEffect(() => {
+    if (!isKeyOpen && !isModelOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsKeyOpen(false);
+        setIsModelOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isKeyOpen, isModelOpen]);
 
   const handleSaveKey = (e: React.FormEvent) => {
     e.preventDefault();

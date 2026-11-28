@@ -272,6 +272,7 @@ export default function WorkstationPage() {
               messages={currentMessages}
               isStreaming={isStreaming}
               onOpenReview={handleOpenReview}
+              onQuickPrompt={(prompt) => handleSendMessage(prompt, activeMode, [])}
             />
 
             <ChatInput

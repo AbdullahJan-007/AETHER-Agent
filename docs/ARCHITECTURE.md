@@ -1,13 +1,14 @@
 # AETHER System Architecture & Technical Specification (Hybrid v2.0)
 
 ## 1. Executive Architecture Summary
-AETHER is a **Hybrid Cloud + User-System AI Principal Engineer & UI/UX Workstation** engineered for high-assurance development on production repositories. It runs a multi-turn **LangChain tool-using agent** (`@langchain/core` + `@langchain/google-genai` on `gemini-2.5-flash`) across two seamless execution engines:
+AETHER is a **Hybrid Cloud + User-System AI Principal Engineer & UI/UX Workstation** engineered for high-assurance development across **desktops, tablets, mobile phones, and all major IDEs**. It runs a multi-turn **LangChain tool-using agent** (`@langchain/core` + `@langchain/google-genai`, defaulting to ultra-fast `gemini-3.5-flash-lite` with an interactive model switcher and first-chunk `503/429/404` self-healing failover) across two seamless execution engines:
 
-1. **Vercel Cloud + User-System Hybrid Mode**:
-   - Hosted globally on **Vercel Serverless** (`*.vercel.app`) with zero database or server-storage cost.
-   - **User-System Chat History**: Persisted primarily on the user's browser `localStorage` (`aether:conversations:v1`), keeping chat sessions 100% private per user device while syncing with `/tmp/aether-conversations` when available.
-   - **User-System Local Folder Access**: Connects directly to the user's PC directory via the File System Access API (`window.showDirectoryPicker`) or multi-file folder upload (`webkitdirectory`), loading files into a `virtualFiles` map (`src/lib/workspace/browser-fs.ts`).
-   - **5 Dual-Mode LangChain Tools**: `list_files`, `read_file`, `search_code`, `stage_patch`, and `run_check` execute against `ctx.virtualFiles` in memory on Vercel Serverless, returning staged LCS diffs that write directly back to the user's local PC folder (with `.backup` creation) or export as a `.zip` archive upon confirmation.
+1. **Vercel Cloud + Cross-Device Hybrid Mode**:
+   - Hosted globally on **Vercel Serverless** (`*.vercel.app`) with automated **GitHub Actions CI** (`.github/workflows/ci.yml`).
+   - **User-System Chat History & Backup**: Persisted on the user's browser `localStorage` (`aether:conversations:v1`) with 1-click JSON Export & Import.
+   - **Persistent Cross-Device Workspace**: Connects to PC directories via `showDirectoryPicker` / folder upload, or creates persistent virtual projects & nested files (`aether:workspace:v1`) directly on phones and tablets.
+   - **Live Sandboxed UI Preview (`LivePreview`)**: Renders HTML/SVG/Tailwind/React components inside a sandboxed iframe with Mobile (`375px`), Tablet (`768px`), and Desktop viewport toggles.
+   - **5 Dual-Mode LangChain Tools**: `list_files`, `read_file`, `search_code`, `stage_patch`, and `run_check` execute against `ctx.virtualFiles` in memory on Vercel Serverless, returning staged LCS diffs that write directly back to the user's PC folder (with `.backup` creation) or export as a `.zip` archive upon confirmation.
 2. **Localhost Disk Mode**:
    - Runs locally in any IDE (**VS Code, Cursor, Windsurf, WebStorm, Zed, Antigravity**) via `npm run dev`.
    - Connects directly to local paths via Node `fs/promises` (`FsAdapter`, `PatchEngine`, `TerminalRunner`) and stores conversations atomically under `data/conversations/`.

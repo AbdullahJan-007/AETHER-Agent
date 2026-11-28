@@ -53,6 +53,15 @@ export function ReviewDialog({
     setSelectedPaths(new Set(changes.map((c) => c.path)));
   }, [changes]);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || changes.length === 0) return null;
 
   const totalAdditions = changes.reduce((sum, c) => sum + (c.diff?.additions || 0), 0);
@@ -174,15 +183,20 @@ export function ReviewDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-xs">
-      <div className="w-full max-w-3xl max-h-[85vh] flex flex-col bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/45 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-dialog-title"
+    >
+      <div className="w-full max-w-3xl max-h-[88dvh] flex flex-col bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600" />
 
         <div className="p-4 sm:p-5 border-b border-stone-100 flex items-start justify-between bg-stone-50/60">
           <div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-orange-500" strokeWidth={1.9} />
-              <h2 className="text-base sm:text-lg font-bold text-stone-900">
+              <ShieldCheck className="w-5 h-5 text-orange-500" strokeWidth={1.9} aria-hidden="true" />
+              <h2 id="review-dialog-title" className="text-base sm:text-lg font-bold text-stone-900">
                 Review & Save Proposed Changes
               </h2>
             </div>

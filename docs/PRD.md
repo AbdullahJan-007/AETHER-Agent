@@ -31,8 +31,10 @@ AETHER is a **Hybrid Cloud + User-System AI Principal Engineer & UI/UX Workstati
     - Conversations persist in browser `localStorage` (`aether:conversations:v1`) on the user's system and sync with `/api/conversations` (`data/conversations/` locally or `/tmp` on Vercel).
     - Users can optionally enter their own Gemini API key in the header settings modal (stored only on their browser) or use the server's configured `GOOGLE_API_KEY`.
 
-### Epic 4: Sunrise Ergonomic UI & Cross-IDE Compatibility
-- **US-4.1**: *As an engineer, I want a warm, high-contrast light interface with collapsible left and right panels and zero IDE errors in VS Code, Cursor, or Windsurf.*
+### Epic 4: Responsive Sunrise UI, Live Preview & CI Governance
+- **US-4.1**: *As an engineer on desktop, tablet, or mobile, I want a warm WCAG AA+ responsive interface with collapsible drawers, live UI component previews, an interactive model switcher, and automated CI checks.*
   - **Acceptance Criteria**:
-    - Sunrise palette (`#fff7ed → #fef2f2 → #f5f3ff`) with the geometric **Prism** logo (`<AetherLogo />`) and zero emoji.
-    - Unified `@/*` path imports and `.vscode/settings.json` ensure zero red squiggles in every IDE.
+    - Sunrise palette (`#fff7ed → #fef2f2 → #f5f3ff`) with the geometric **Prism** logo (`<AetherLogo />`), `:focus-visible` rings, `prefers-reduced-motion` support, and `100dvh` safe-area mobile layout.
+    - Right panel includes **Files**, **Diffs**, and **Preview** (sandboxed Tailwind iframe with Mobile/Tablet/Desktop viewport switcher).
+    - Header includes interactive model selector (`gemini-3.5-flash-lite`, `3.1-flash-lite`, `3.8-flash`, `4-argon`) backed by automatic `503/429/404` failover.
+    - GitHub Actions CI (`.github/workflows/ci.yml`) gates every push and PR on `typecheck`, `test` (70 tests), and `build`.
