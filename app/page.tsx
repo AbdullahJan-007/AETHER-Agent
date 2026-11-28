@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Sidebar, WorkstationHeader } from "@/components/layout";
+import { FolderCode, FileDiff, Eye, X } from "lucide-react";
+import { Sidebar, WorkstationHeader, type RightPanelTab } from "@/components/layout";
 import {
   ProjectSwitcher,
   FileTree,
   StagedDiffViewer,
   ReviewDialog,
+  LivePreview,
 } from "@/components/workspace";
 import { TerminalDrawer } from "@/components/terminal";
 import { MessageList, ChatInput } from "@/components/chat";
@@ -23,6 +25,7 @@ export default function WorkstationPage() {
     workspaceMode,
     virtualFiles,
     userApiKey,
+    selectedModel,
     selectedFile,
     selectedFileContent,
     addStagedDiff,
@@ -30,12 +33,21 @@ export default function WorkstationPage() {
     setFileTree,
     setSelectedFile,
   } = useWorkstationStore();
+
   const [activeMode, setActiveMode] = useState<AgentMode>("build");
-  const [rightTab, setRightTab] = useState<"files" | "diff">("files");
+  const [rightTab, setRightTab] = useState<RightPanelTab>("files");
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [activeProposals, setActiveProposals] = useState<ProposedChange[]>([]);
-  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
-  const [isRightPanelOpen, setIsRightPanelOpen] = useState(true);
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
+  const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
+
+  // Open sidebars automatically on desktop (>= 1024px), keep closed as drawers on mobile/tablet
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setIsLeftSidebarOpen(true);
+      setIsRightPanelOpen(true);
+    }
+  }, []);
 
   const {
     conversations,
@@ -47,6 +59,8 @@ export default function WorkstationPage() {
     saveConversation,
     renameConversation,
     deleteConversation,
+    exportConversations,
+    importConversations,
   } = useConversations();
 
   const { isStreaming, proposedChanges, setProposedChanges, sendMessage, stop } =
@@ -121,6 +135,8 @@ export default function WorkstationPage() {
   );
 
   const currentMessages = activeConversation?.messages || [];
+  const latestAssistantContent =
+    [...currentMessages].reverse().find((m) => m.role === "assistant")?.content || "";
 
   const handleSendMessage = (
     text: string,
@@ -137,6 +153,7 @@ export default function WorkstationPage() {
       attachedFiles: attachments.map((a) => ({ path: a.name, content: a.content })),
       virtualFiles: workspaceMode === "browser" ? virtualFiles : undefined,
       apiKey: userApiKey || undefined,
+      model: selectedModel || undefined,
       onUpdate: (updatedMessages) => {
         if (activeConversation) {
           setActiveConversation({
@@ -181,20 +198,42 @@ export default function WorkstationPage() {
     refreshWorkspaceTree(savedPaths);
   };
 
+  const closeMobileOverlays = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setIsLeftSidebarOpen(false);
+      setIsRightPanelOpen(false);
+    }
+  };
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-transparent select-none text-stone-900 font-sans">
-      {isLeftSidebarOpen && (
-        <Sidebar
-          conversations={conversations}
-          activeId={activeId}
-          onSelectConversation={selectConversation}
-          onNewChat={() => newChat(projectRoot || ".", activeMode)}
-          onRenameConversation={renameConversation}
-          onDeleteConversation={deleteConversation}
-          currentProject={projectRoot}
+    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-transparent select-none text-stone-900 font-sans">
+      {/* Mobile / Tablet Backdrop when either drawer is open */}
+      {(isLeftSidebarOpen || isRightPanelOpen) && (
+        <div
+          onClick={closeMobileOverlays}
+          className="fixed inset-0 z-30 bg-stone-900/35 backdrop-blur-xs lg:hidden"
         />
       )}
 
+      {/* Left Sidebar: Fixed Drawer on Mobile/Tablet, Docked on Desktop */}
+      {isLeftSidebarOpen && (
+        <div className="fixed inset-y-0 left-0 z-40 lg:static lg:z-auto h-full">
+          <Sidebar
+            conversations={conversations}
+            activeId={activeId}
+            onSelectConversation={selectConversation}
+            onNewChat={() => newChat(projectRoot || ".", activeMode)}
+            onRenameConversation={renameConversation}
+            onDeleteConversation={deleteConversation}
+            onExportChats={exportConversations}
+            onImportChats={importConversations}
+            onCloseMobile={() => setIsLeftSidebarOpen(false)}
+            currentProject={projectRoot}
+          />
+        </div>
+      )}
+
+      {/* Main Workspace Layout */}
       <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
         <WorkstationHeader
           activeRightTab={rightTab}
@@ -203,13 +242,30 @@ export default function WorkstationPage() {
           onOpenReview={() => handleOpenReview(activeProposals)}
           pendingChangesCount={activeProposals.length}
           isLeftSidebarOpen={isLeftSidebarOpen}
-          onToggleLeftSidebar={() => setIsLeftSidebarOpen((prev) => !prev)}
+          onToggleLeftSidebar={() => {
+            setIsLeftSidebarOpen((prev) => {
+              const next = !prev;
+              if (next && typeof window !== "undefined" && window.innerWidth < 1024) {
+                setIsRightPanelOpen(false);
+              }
+              return next;
+            });
+          }}
           isRightPanelOpen={isRightPanelOpen}
-          onToggleRightPanel={() => setIsRightPanelOpen((prev) => !prev)}
+          onToggleRightPanel={() => {
+            setIsRightPanelOpen((prev) => {
+              const next = !prev;
+              if (next && typeof window !== "undefined" && window.innerWidth < 1024) {
+                setIsLeftSidebarOpen(false);
+              }
+              return next;
+            });
+          }}
         />
 
-        <div className="flex flex-1 overflow-hidden">
-          <main className="flex flex-col flex-1 min-w-0 border-r border-stone-200/80 bg-white/40 backdrop-blur-xs">
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          {/* Center Chat Column */}
+          <main className="flex flex-col flex-1 min-w-0 min-h-0 lg:border-r border-stone-200/80 bg-white/40 backdrop-blur-xs">
             <ProjectSwitcher />
 
             <MessageList
@@ -226,28 +282,77 @@ export default function WorkstationPage() {
               onModeChange={setActiveMode}
             />
 
-            <TerminalDrawer
-              onFixWithAI={(errLog) => handleSendMessage(errLog, "debug", [])}
-            />
+            {workspaceMode === "disk" && (
+              <TerminalDrawer
+                onFixWithAI={(errLog) => handleSendMessage(errLog, "debug", [])}
+              />
+            )}
           </main>
 
+          {/* Right Panel: Fixed Drawer on Mobile/Tablet, Docked on Desktop */}
           {isRightPanelOpen && (
-            <aside className="flex flex-col w-80 sm:w-96 shrink-0 bg-white/80 border-stone-200/80">
-              {rightTab === "files" ? (
-                <div className="flex flex-col h-full">
-                  <FileTree />
-                  {selectedFile && selectedFileContent !== null && (
-                    <div className="border-t border-stone-200 p-3 max-h-56 overflow-y-auto bg-stone-900 font-mono text-xs text-stone-200">
-                      <div className="text-stone-400 font-semibold mb-1 truncate">
-                        {selectedFile}
-                      </div>
-                      <pre className="whitespace-pre-wrap">{selectedFileContent}</pre>
-                    </div>
-                  )}
+            <aside className="fixed inset-y-0 right-0 z-40 lg:static lg:z-auto flex flex-col w-[90vw] max-w-md lg:w-96 xl:w-[420px] shrink-0 bg-white/95 lg:bg-white/85 border-l border-stone-200/80 shadow-xl lg:shadow-none h-full">
+              {/* Mobile/Tablet Drawer Header with Tabs + Close */}
+              <div className="flex lg:hidden items-center justify-between px-3 py-2 border-b border-stone-200 bg-stone-50/90 shrink-0">
+                <div className="flex items-center gap-1 bg-stone-200/60 p-0.5 rounded-xl">
+                  {(
+                    [
+                      { id: "files", label: "Files", icon: FolderCode },
+                      { id: "diff", label: "Diffs", icon: FileDiff },
+                      { id: "preview", label: "Preview", icon: Eye },
+                    ] as const
+                  ).map((t) => {
+                    const Icon = t.icon;
+                    const active = rightTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setRightTab(t.id)}
+                        className={`px-2.5 py-1 text-xs rounded-lg font-medium flex items-center gap-1 cursor-pointer ${
+                          active
+                            ? "bg-white text-stone-900 shadow-2xs font-semibold"
+                            : "text-stone-600"
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              ) : (
-                <StagedDiffViewer />
-              )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsRightPanelOpen(false)}
+                  className="p-1.5 rounded-lg hover:bg-stone-200 text-stone-500 cursor-pointer"
+                  aria-label="Close workspace panel"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                {rightTab === "files" && (
+                  <div className="flex flex-col h-full">
+                    <FileTree />
+                    {selectedFile && selectedFileContent !== null && (
+                      <div className="border-t border-stone-200 p-3 max-h-56 overflow-y-auto bg-stone-900 font-mono text-xs text-stone-200 shrink-0">
+                        <div className="text-stone-400 font-semibold mb-1 truncate">
+                          {selectedFile}
+                        </div>
+                        <pre className="whitespace-pre-wrap">{selectedFileContent}</pre>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {rightTab === "diff" && <StagedDiffViewer />}
+
+                {rightTab === "preview" && (
+                  <LivePreview latestAssistantContent={latestAssistantContent} />
+                )}
+              </div>
             </aside>
           )}
         </div>

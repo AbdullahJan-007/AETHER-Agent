@@ -237,6 +237,53 @@ export function useConversations() {
     [activeId]
   );
 
+  const exportConversations = useCallback(() => {
+    const localMap = readBrowserConversations();
+    const list = Object.values(localMap);
+    const blob = new Blob([JSON.stringify(list, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `aether-chats-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${list.length} conversation${list.length === 1 ? "" : "s"}`);
+  }, []);
+
+  const importConversations = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const list: ConversationRecord[] = Array.isArray(parsed)
+          ? parsed
+          : parsed && typeof parsed === "object"
+          ? Object.values(parsed)
+          : [];
+        if (list.length === 0) {
+          toast.error("No valid conversations found in file");
+          return;
+        }
+        const localMap = readBrowserConversations();
+        let importedCount = 0;
+        for (const rec of list) {
+          if (rec && typeof rec.id === "string" && Array.isArray(rec.messages)) {
+            localMap[rec.id] = rec;
+            importedCount++;
+          }
+        }
+        writeBrowserConversations(localMap);
+        await fetchSummaries();
+        toast.success(`Imported ${importedCount} conversation${importedCount === 1 ? "" : "s"}`);
+      } catch {
+        toast.error("Invalid JSON chat backup file");
+      }
+    },
+    [fetchSummaries]
+  );
+
   return {
     conversations,
     activeId,
@@ -248,6 +295,8 @@ export function useConversations() {
     saveConversation,
     renameConversation,
     deleteConversation,
+    exportConversations,
+    importConversations,
     reloadSummaries: fetchSummaries,
   };
 }

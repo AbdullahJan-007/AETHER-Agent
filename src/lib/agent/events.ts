@@ -15,5 +15,6 @@ export interface AgentRunOptions {
   attachedFiles?: Array<{ path: string; content: string }>;
   virtualFiles?: Record<string, string>;
   apiKey?: string;
+  model?: string;
   signal?: AbortSignal;
 }

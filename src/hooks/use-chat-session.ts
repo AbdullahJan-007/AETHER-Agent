@@ -17,6 +17,7 @@ interface SendMessageOptions {
   attachedFiles?: Array<{ path: string; content: string }>;
   virtualFiles?: Record<string, string>;
   apiKey?: string;
+  model?: string;
   onUpdate: (messages: ChatMessageRecord[]) => void;
   onFinished: (messages: ChatMessageRecord[], proposals: ProposedChange[]) => void;
 }
@@ -44,6 +45,7 @@ export function useChatSession() {
       attachedFiles = [],
       virtualFiles,
       apiKey,
+      model,
       onUpdate,
       onFinished,
     }: SendMessageOptions) => {
@@ -93,6 +95,7 @@ export function useChatSession() {
             attachedFiles,
             virtualFiles,
             apiKey,
+            model,
           }),
         });
 

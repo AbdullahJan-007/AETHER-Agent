@@ -67,7 +67,7 @@ export async function* runAgent(
   const tools = createLangChainTools(ctx);
   const toolDefsByName = new Map(allToolDefs.map((t) => [t.name, t]));
 
-  let activeModelId = config.model;
+  let activeModelId = (opts.model && opts.model.trim()) || config.model;
   let model: any;
   try {
     const baseModel = injectedModel || createAgentModel(opts.apiKey, activeModelId);

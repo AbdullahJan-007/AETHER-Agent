@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Plus,
   Search,
@@ -10,7 +10,8 @@ import {
   Edit2,
   Check,
   X,
-  ChevronRight,
+  Download,
+  Upload,
 } from "lucide-react";
 import { AetherLogo } from "@/components/ui/aether-logo";
 import type { ConversationSummary } from "@/lib/types/conversation";
@@ -22,6 +23,9 @@ interface SidebarProps {
   onNewChat: () => void;
   onRenameConversation: (id: string, newTitle: string) => void;
   onDeleteConversation: (id: string) => void;
+  onExportChats?: () => void;
+  onImportChats?: (file: File) => void;
+  onCloseMobile?: () => void;
   currentProject: string;
 }
 
@@ -32,13 +36,16 @@ export function Sidebar({
   onNewChat,
   onRenameConversation,
   onDeleteConversation,
+  onExportChats,
+  onImportChats,
+  onCloseMobile,
   currentProject,
 }: SidebarProps) {
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Keyboard shortcut Ctrl+N for new chat
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
@@ -110,7 +117,10 @@ export function Sidebar({
             return (
               <div
                 key={item.id}
-                onClick={() => onSelectConversation(item.id)}
+                onClick={() => {
+                  onSelectConversation(item.id);
+                  onCloseMobile?.();
+                }}
                 className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer transition-all ${
                   isActive
                     ? "bg-white shadow-xs border border-orange-200 text-stone-900 font-semibold"
@@ -158,7 +168,7 @@ export function Sidebar({
                       </button>
                     </>
                   ) : (
-                    <div className="hidden group-hover:flex items-center gap-0.5">
+                    <div className="flex lg:hidden lg:group-hover:flex items-center gap-0.5">
                       <button
                         type="button"
                         onClick={(e) => startEditing(item.id, item.title, e)}
@@ -187,9 +197,9 @@ export function Sidebar({
   };
 
   return (
-    <aside className="w-64 sm:w-72 h-full flex flex-col bg-stone-50/80 border-r border-stone-200/80 backdrop-blur-md select-none">
+    <aside className="w-72 max-w-[85vw] h-full flex flex-col bg-stone-50/95 lg:bg-stone-50/80 border-r border-stone-200/80 backdrop-blur-md select-none shadow-xl lg:shadow-none">
       {/* Brand Header */}
-      <div className="p-4 border-b border-stone-200/60 flex items-center justify-between">
+      <div className="p-3.5 sm:p-4 border-b border-stone-200/60 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <AetherLogo size={28} />
           <div>
@@ -197,28 +207,47 @@ export function Sidebar({
               AETHER
             </span>
             <span className="block text-[10px] text-orange-600 font-medium tracking-wide uppercase">
-              Sunrise v0.2
+              Hybrid v2.0
             </span>
           </div>
         </div>
+
+        {onCloseMobile && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="lg:hidden p-1.5 rounded-lg hover:bg-stone-200/80 text-stone-500 hover:text-stone-900 cursor-pointer"
+            aria-label="Close sidebar"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Action / Search */}
       <div className="p-3 space-y-2">
         <button
           type="button"
-          onClick={onNewChat}
+          onClick={() => {
+            onNewChat();
+            onCloseMobile?.();
+          }}
           className="w-full px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-600 hover:to-rose-700 text-white text-xs font-semibold shadow-xs flex items-center justify-between transition-all cursor-pointer"
         >
           <span className="flex items-center gap-2">
             <Plus className="w-4 h-4" strokeWidth={2} />
             New Chat
           </span>
-          <kbd className="px-1.5 py-0.5 bg-black/15 rounded text-[10px] font-mono">Ctrl N</kbd>
+          <kbd className="hidden sm:inline px-1.5 py-0.5 bg-black/15 rounded text-[10px] font-mono">
+            Ctrl N
+          </kbd>
         </button>
 
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5" strokeWidth={1.9} />
+          <Search
+            className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5"
+            strokeWidth={1.9}
+          />
           <input
             type="text"
             value={search}
@@ -244,8 +273,48 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Project Footnote */}
-      <div className="p-3 border-t border-stone-200/60 bg-white/50 text-xs">
+      {/* Footer: Chat Export/Import & Project */}
+      <div className="p-3 border-t border-stone-200/60 bg-white/60 text-xs space-y-2">
+        {(onExportChats || onImportChats) && (
+          <div className="flex items-center gap-1.5">
+            {onExportChats && (
+              <button
+                type="button"
+                onClick={onExportChats}
+                className="flex-1 px-2 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                title="Export all chat history as JSON backup"
+              >
+                <Download className="w-3 h-3" />
+                <span>Export</span>
+              </button>
+            )}
+            {onImportChats && (
+              <>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onImportChats(f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="flex-1 px-2 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  title="Import chat history from JSON backup"
+                >
+                  <Upload className="w-3 h-3" />
+                  <span>Import</span>
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
         <div className="flex items-center gap-2 text-stone-600 truncate">
           <FolderGit2 className="w-4 h-4 text-orange-500 shrink-0" strokeWidth={1.9} />
           <span className="truncate font-mono text-[11px]" title={currentProject}>

@@ -100,10 +100,10 @@ export function ChatInput({
   }, [input]);
 
   return (
-    <div className="p-3 sm:p-4 bg-white/80 border-t border-stone-200/80 backdrop-blur-md">
+    <div className="p-2.5 sm:p-4 bg-white/85 border-t border-stone-200/80 backdrop-blur-md shrink-0">
       {/* Mode bar & Quick buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <div className="flex items-center gap-1 p-0.5 bg-stone-100/80 rounded-xl border border-stone-200/60">
+      <div className="flex items-center justify-between gap-2 mb-2 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-1 p-0.5 bg-stone-100/80 rounded-xl border border-stone-200/60 shrink-0">
           {(
             [
               { id: "build", label: "Build", icon: Hammer },
@@ -132,14 +132,14 @@ export function ChatInput({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-1.5 text-xs shrink-0">
           <button
             type="button"
             onClick={pasteError}
-            className="px-2.5 py-1 text-stone-600 hover:bg-stone-100 rounded-lg border border-stone-200/80 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-2 sm:px-2.5 py-1 text-stone-600 hover:bg-stone-100 rounded-lg border border-stone-200/80 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <AlertTriangle className="w-3.5 h-3.5 text-amber-500" strokeWidth={1.9} />
-            <span>Paste Error</span>
+            <span className="hidden sm:inline">Paste Error</span>
           </button>
 
           <input
@@ -152,10 +152,10 @@ export function ChatInput({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-2.5 py-1 text-stone-600 hover:bg-stone-100 rounded-lg border border-stone-200/80 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-2 sm:px-2.5 py-1 text-stone-600 hover:bg-stone-100 rounded-lg border border-stone-200/80 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Paperclip className="w-3.5 h-3.5 text-stone-400" strokeWidth={1.9} />
-            <span>Attach File</span>
+            <span className="hidden sm:inline">Attach File</span>
           </button>
         </div>
       </div>

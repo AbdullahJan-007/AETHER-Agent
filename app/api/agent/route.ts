@@ -26,6 +26,7 @@ export async function POST(request: Request) {
     attachedFiles = [],
     virtualFiles,
     apiKey,
+    model,
   } = body;
 
   const hasVirtualFiles =
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
     attachedFiles,
     virtualFiles: hasVirtualFiles ? (virtualFiles as Record<string, string>) : undefined,
     apiKey: typeof apiKey === "string" && apiKey.trim() !== "" ? apiKey.trim() : undefined,
+    model: typeof model === "string" && model.trim() !== "" ? model.trim() : undefined,
     signal: request.signal,
   };
 
