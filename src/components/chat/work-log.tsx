@@ -27,30 +27,26 @@ export function WorkLog({ toolCalls }: WorkLogProps) {
   const getToolIcon = (name: string) => {
     switch (name) {
       case "list_files":
-        return <Folder className="w-4 h-4 text-amber-600 shrink-0" strokeWidth={1.9} />;
+        return <Folder className="w-3.5 h-3.5 text-[var(--accent-copper)] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
       case "read_file":
-        return <FileText className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.9} />;
+        return <FileText className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
       case "search_code":
-        return <Search className="w-4 h-4 text-purple-600 shrink-0" strokeWidth={1.9} />;
+        return <Search className="w-3.5 h-3.5 text-[var(--accent-teal)] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
       case "stage_patch":
-        return <FileEdit className="w-4 h-4 text-rose-600 shrink-0" strokeWidth={1.9} />;
-      case "run_check":
-        return <Terminal className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.9} />;
+        return <FileEdit className="w-3.5 h-3.5 text-[#FB7185] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
       default:
-        return <Terminal className="w-4 h-4 text-stone-500 shrink-0" strokeWidth={1.9} />;
+        return <Terminal className="w-3.5 h-3.5 text-[var(--ink-secondary)] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
     }
   };
 
   return (
-    <div className="my-2 border border-stone-200/80 rounded-xl bg-white/70 overflow-hidden shadow-xs">
-      <div className="px-3 py-2 text-xs font-semibold text-stone-600 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
-        <span className="flex items-center gap-1.5">
-          <Terminal className="w-3.5 h-3.5 text-stone-500" strokeWidth={1.9} />
-          Work Log ({toolCalls.length} actions)
-        </span>
+    <div className="my-2 border border-[var(--border-subtle)] rounded-lg bg-[var(--surface-subtle)] overflow-hidden">
+      <div className="px-3 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)] border-b border-[var(--border-subtle)] flex items-center gap-1.5 tabular-nums">
+        <Terminal className="w-3.5 h-3.5 text-[var(--ink-muted)]" strokeWidth={1.8} aria-hidden="true" />
+        <span>Activity ({toolCalls.length})</span>
       </div>
 
-      <div className="divide-y divide-stone-100">
+      <div className="divide-y divide-[var(--border-subtle)]">
         {toolCalls.map((item) => {
           const isExpanded = expandedId === item.id;
           const isRunning = item.ok === undefined;
@@ -60,33 +56,33 @@ export function WorkLog({ toolCalls }: WorkLogProps) {
               <button
                 type="button"
                 onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                className="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-stone-50/80 transition-colors cursor-pointer"
+                className="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[var(--surface-hover)] transition-colors"
               >
-                <div className="flex items-center gap-2 truncate">
+                <div className="flex items-center gap-2 truncate min-w-0">
                   {getToolIcon(item.name)}
-                  <span className="font-medium text-stone-800 truncate">
+                  <span className="font-medium text-[var(--ink-primary)] truncate">
                     {item.summary || item.name}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0 ml-2">
                   {isRunning ? (
-                    <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin" strokeWidth={1.9} />
+                    <Loader2 className="w-3.5 h-3.5 text-[var(--accent-copper)] animate-spin" strokeWidth={1.8} aria-hidden="true" />
                   ) : item.ok ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" strokeWidth={1.9} />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-success)]" strokeWidth={1.8} aria-hidden="true" />
                   ) : (
-                    <AlertCircle className="w-3.5 h-3.5 text-rose-600" strokeWidth={1.9} />
+                    <AlertCircle className="w-3.5 h-3.5 text-[var(--status-error)]" strokeWidth={1.8} aria-hidden="true" />
                   )}
                   {isExpanded ? (
-                    <ChevronDown className="w-3.5 h-3.5 text-stone-400" strokeWidth={1.9} />
+                    <ChevronDown className="w-3.5 h-3.5 text-[var(--ink-muted)]" strokeWidth={1.8} aria-hidden="true" />
                   ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-stone-400" strokeWidth={1.9} />
+                    <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)]" strokeWidth={1.8} aria-hidden="true" />
                   )}
                 </div>
               </button>
 
               {isExpanded && item.output && (
-                <div className="px-3 py-2 bg-stone-900 text-stone-200 font-mono text-[11px] overflow-x-auto max-h-48 border-t border-stone-100">
+                <div className="px-3 py-2 bg-[var(--code-bg)] text-[var(--code-ink)] font-mono text-[11px] overflow-x-auto max-h-48 border-t border-[var(--border-subtle)]">
                   <pre className="whitespace-pre-wrap">{item.output}</pre>
                 </div>
               )}

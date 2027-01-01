@@ -98,21 +98,21 @@ export function ChatInput({
   }, [input]);
 
   return (
-    <div className="px-2.5 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-3.5 bg-white border-t border-[#E5E3DC] shrink-0">
+    <div className="px-2.5 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-3.5 bg-[var(--bg-rail)]/80 backdrop-blur-md border-t border-[var(--border-subtle)] shrink-0">
       <div className="max-w-3xl mx-auto">
         {/* Mode bar & Quick tools */}
         <div className="flex items-center justify-between gap-2 mb-2 overflow-x-auto no-scrollbar">
           <div
-            className="flex items-center gap-0.5 p-0.5 bg-[#F4F3EF] rounded-lg border border-[#E5E3DC] shrink-0"
+            className="flex items-center gap-0.5 p-0.5 bg-[var(--surface-subtle)] rounded-lg border border-[var(--border-subtle)] shrink-0"
             role="group"
             aria-label="Agent mode"
           >
             {(
               [
-                { id: "build", label: "Build", icon: Hammer },
-                { id: "architect", label: "Architect", icon: Compass },
-                { id: "debug", label: "Debug", icon: Bug },
-                { id: "review", label: "Review", icon: ShieldCheck },
+                { id: "build", label: "Build", icon: Hammer, color: "text-[#38BDF8]" },
+                { id: "architect", label: "Architect", icon: Compass, color: "text-[#2DD4BF]" },
+                { id: "debug", label: "Debug", icon: Bug, color: "text-[#FBBF24]" },
+                { id: "review", label: "Review", icon: ShieldCheck, color: "text-[#2DD4BF]" },
               ] as const
             ).map((m) => {
               const Icon = m.icon;
@@ -123,14 +123,14 @@ export function ChatInput({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => onModeChange(m.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors border ${
                     isActive
-                      ? "bg-white text-[#18181B] shadow-2xs"
-                      : "text-[#52525B] hover:text-[#18181B]"
+                      ? "bg-[var(--surface-elevated)] text-[var(--ink-primary)] border-[var(--border-strong)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border-transparent"
                   }`}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 ${isActive ? "text-[#0F766E]" : "text-[#52525B]"}`}
+                    className={`w-3.5 h-3.5 ${isActive ? m.color : "text-[var(--ink-muted)]"}`}
                     strokeWidth={1.8}
                     aria-hidden="true"
                   />
@@ -146,9 +146,9 @@ export function ChatInput({
               onClick={pasteError}
               aria-label="Paste error from clipboard"
               title="Paste error from clipboard"
-              className="px-2 py-1 text-xs text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F3EF] rounded-lg border border-[#E5E3DC] flex items-center gap-1.5 transition-colors"
+              className="px-2 py-1 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--surface-card)] hover:bg-[var(--surface-hover)] rounded-lg border border-[var(--border-subtle)] flex items-center gap-1.5 transition-colors"
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-[#B45309]" strokeWidth={1.8} aria-hidden="true" />
+              <AlertTriangle className="w-3.5 h-3.5 text-[var(--accent-copper)]" strokeWidth={1.8} aria-hidden="true" />
               <span className="hidden sm:inline">Paste Error</span>
             </button>
 
@@ -164,7 +164,7 @@ export function ChatInput({
               onClick={() => fileInputRef.current?.click()}
               aria-label="Attach file"
               title="Attach file"
-              className="px-2 py-1 text-xs text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F3EF] rounded-lg border border-[#E5E3DC] flex items-center gap-1.5 transition-colors"
+              className="px-2 py-1 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--surface-card)] hover:bg-[var(--surface-hover)] rounded-lg border border-[var(--border-subtle)] flex items-center gap-1.5 transition-colors"
             >
               <Paperclip className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
               <span className="hidden sm:inline">Attach</span>
@@ -178,14 +178,14 @@ export function ChatInput({
             {attachments.map((file, i) => (
               <div
                 key={i}
-                className="flex items-center gap-1.5 bg-[#F4F3EF] border border-[#E5E3DC] px-2 py-1 rounded-md text-xs text-[#18181B]"
+                className="flex items-center gap-1.5 bg-[var(--surface-elevated)] border border-[var(--border-strong)] px-2 py-1 rounded-md text-xs text-[var(--ink-primary)]"
               >
                 <span className="font-mono truncate max-w-[140px]">{file.name}</span>
                 <button
                   type="button"
                   onClick={() => setAttachments((prev) => prev.filter((_, idx) => idx !== i))}
                   aria-label={`Remove ${file.name}`}
-                  className="text-[#52525B] hover:text-[#BE123C]"
+                  className="text-[var(--ink-muted)] hover:text-[var(--status-error)]"
                 >
                   <X className="w-3 h-3" aria-hidden="true" />
                 </button>
@@ -194,8 +194,8 @@ export function ChatInput({
           </div>
         )}
 
-        {/* Composer */}
-        <div className="flex items-end gap-2 bg-[#FAF9F7] rounded-xl border border-[#D1CEC5] focus-within:border-[#0F766E] focus-within:bg-white p-1.5 sm:p-2 transition-colors">
+        {/* Floating Composer Card */}
+        <div className="flex items-end gap-2 bg-[var(--surface-card)] rounded-xl border border-[var(--border-strong)] focus-within:border-[var(--border-focus)] shadow-md p-1.5 sm:p-2 transition-colors">
           <textarea
             ref={textareaRef}
             value={input}
@@ -203,14 +203,14 @@ export function ChatInput({
             onKeyDown={handleKeyDown}
             placeholder="Describe what to build, inspect, or fix..."
             rows={1}
-            className="flex-1 max-h-44 resize-none bg-transparent px-2 py-1 text-sm text-[#18181B] focus:outline-hidden placeholder:text-[#71717A] leading-relaxed"
+            className="flex-1 max-h-44 resize-none bg-transparent px-2 py-1 text-sm text-[var(--ink-primary)] focus:outline-hidden placeholder:text-[var(--ink-muted)] leading-relaxed"
           />
 
           {isGenerating ? (
             <button
               type="button"
               onClick={onStopGeneration}
-              className="p-2 bg-[#BE123C] hover:bg-[#9F1239] text-white rounded-lg transition-colors shrink-0"
+              className="p-2 bg-[#E11D48] hover:bg-[#BE123C] text-white rounded-lg transition-colors shrink-0"
               aria-label="Stop generation"
               title="Stop generation"
             >
@@ -221,7 +221,7 @@ export function ChatInput({
               type="button"
               onClick={() => handleSubmit()}
               disabled={!input.trim() && attachments.length === 0}
-              className="p-2 bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-40 text-white rounded-lg transition-colors shrink-0"
+              className="studio-cta p-2 disabled:opacity-40 rounded-lg transition-opacity shrink-0"
               aria-label="Send message"
               title="Send message (Enter)"
             >

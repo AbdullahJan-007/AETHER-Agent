@@ -4,16 +4,16 @@ import { Toaster } from "sonner";
 import ServiceWorkerRegistration from "./sw-register";
 
 export const metadata: Metadata = {
-  title: "AETHER • Full-Stack AI Workstation",
+  title: "AETHER — AI Engineering Studio",
   description:
-    "Hybrid Cloud & Local-first AI Principal Engineer & UI/UX Workstation. Powered by LangChain & Gemini with tool execution, staged diff review, and safe rollback protection.",
+    "Hybrid Cloud & Local-first AI Principal Engineer & UI/UX Workstation. Powered by LangChain & Gemini with tool execution, staged diff review, and live preview.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "AETHER",
   },
 };
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0F766E",
+  themeColor: "#0B0D12",
 };
 
 export default function RootLayout({
@@ -30,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" data-theme="dark" className="h-full antialiased">
       <body className="min-h-full flex flex-col overflow-hidden">
         {children}
         <Toaster position="top-center" richColors closeButton />

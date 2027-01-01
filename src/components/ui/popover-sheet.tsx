@@ -12,12 +12,6 @@ export interface PopoverSheetProps {
   children: React.ReactNode;
 }
 
-/**
- * Mobile-safe floating popover sheet.
- * Anchors full-width with 12px horizontal margin on small phones (`fixed inset-x-3 top-14`),
- * and snaps cleanly to its trigger corner on `sm+` screens. Always includes click-outside
- * dismissal and Escape key close so popovers never clip off-screen or stay stuck.
- */
 export function PopoverSheet({
   isOpen,
   onClose,
@@ -43,15 +37,15 @@ export function PopoverSheet({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className="fixed inset-0 z-40 bg-[#18181B]/20 sm:bg-transparent"
+        className="fixed inset-0 z-40 bg-black/45 sm:bg-transparent"
       />
       <div
         role="dialog"
         aria-label={title}
-        className={`fixed inset-x-3 top-14 z-50 sm:absolute sm:inset-x-auto sm:top-11 sm:w-80 ${alignClass} bg-white border border-[#D1CEC5] rounded-xl shadow-lg p-3.5 text-[#18181B] max-h-[80dvh] overflow-y-auto`}
+        className={`fixed inset-x-3 top-14 z-50 sm:absolute sm:inset-x-auto sm:top-11 sm:w-80 ${alignClass} bg-[var(--surface-elevated)] border border-[var(--border-strong)] rounded-xl shadow-2xl p-3.5 text-[var(--ink-primary)] max-h-[80dvh] overflow-y-auto`}
       >
-        <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E5E3DC]">
-          <span className="text-xs font-semibold text-[#18181B]">{title}</span>
+        <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[var(--border-subtle)]">
+          <span className="text-xs font-semibold text-[var(--ink-primary)]">{title}</span>
           <IconButton
             size="sm"
             label={`Close ${title}`}

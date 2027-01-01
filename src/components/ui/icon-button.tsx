@@ -14,17 +14,17 @@ export interface IconButtonProps
 
 const VARIANT_CLASSES: Record<NonNullable<IconButtonProps["variant"]>, string> = {
   ghost:
-    "text-[#52525B] hover:bg-[#ECEAE3] hover:text-[#18181B] active:bg-[#E4E1D8]",
+    "text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] active:bg-[var(--surface-active)]",
   subtle:
-    "bg-[#F4F3EF] border border-[#E5E3DC] text-[#18181B] hover:bg-[#ECEAE3]",
-  accent: "bg-[#0F766E] text-white hover:bg-[#115E59]",
-  danger: "text-[#BE123C] hover:bg-[#FFF1F2]",
+    "bg-[var(--surface-subtle)] border border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)]",
+  accent: "studio-cta",
+  danger: "text-[var(--status-error)] hover:bg-[var(--status-error-bg)]",
 };
 
 const DOT_CLASSES: Record<NonNullable<IconButtonProps["dotColor"]>, string> = {
-  success: "bg-[#047857]",
-  warning: "bg-[#B45309]",
-  error: "bg-[#BE123C]",
+  success: "bg-[#14B8A6]",
+  warning: "bg-[#F59E0B]",
+  error: "bg-[#FB7185]",
 };
 
 export function IconButton({
@@ -42,7 +42,9 @@ export function IconButton({
       ? "h-8 w-8 min-w-[32px]"
       : "h-9 w-9 sm:h-8 sm:w-8 min-w-[36px] sm:min-w-[32px]";
 
-  const activeClass = active ? "bg-[#ECEAE3] text-[#18181B]" : "";
+  const activeClass = active
+    ? "bg-[var(--surface-hover)] text-[var(--ink-primary)] border border-[var(--border-strong)]"
+    : "";
 
   return (
     <button

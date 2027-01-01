@@ -32,6 +32,7 @@ const QUICK_PROMPTS = [
     prompt:
       "Design a clean, responsive analytics dashboard component in Tailwind CSS with metric cards and WCAG AA contrast.",
     icon: LayoutDashboard,
+    tintClass: "bg-[var(--accent-tint)] border-[#38BDF8]/25 text-[#38BDF8]",
   },
   {
     title: "Architect a Feature",
@@ -39,6 +40,7 @@ const QUICK_PROMPTS = [
     prompt:
       "Inspect my workspace files and architect a production-ready feature with strict TypeScript types and error handling.",
     icon: Layers,
+    tintClass: "bg-[var(--accent-teal-tint)] border-[#14B8A6]/25 text-[#2DD4BF]",
   },
   {
     title: "Security & Code Audit",
@@ -46,6 +48,7 @@ const QUICK_PROMPTS = [
     prompt:
       "Review my current workspace files for security vulnerabilities, performance issues, and responsive layout bugs.",
     icon: ShieldAlert,
+    tintClass: "bg-[var(--accent-copper-tint)] border-[#F59E0B]/25 text-[#FBBF24]",
   },
 ];
 
@@ -79,18 +82,18 @@ export function MessageList({
       <div className="max-w-3xl mx-auto space-y-4">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-8 sm:py-16">
-            <div className="w-11 h-11 rounded-xl bg-white border border-[#E5E3DC] flex items-center justify-center mb-3.5">
-              <AetherLogo size={24} />
+            <div className="w-12 h-12 rounded-xl bg-[var(--surface-card)] border border-[var(--border-strong)] shadow-lg flex items-center justify-center mb-4">
+              <AetherLogo size={28} />
             </div>
-            <h2 className="text-base sm:text-lg font-semibold text-[#18181B] tracking-tight">
+            <h2 className="text-lg sm:text-xl font-semibold text-[var(--ink-primary)] tracking-tight">
               What are we building today?
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] mt-1 max-w-md leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-1.5 max-w-md leading-relaxed">
               Inspect files, stage reviewed patches, preview responsive UI live, or audit security.
             </p>
 
             {onQuickPrompt && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full mt-6 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full mt-7 text-left">
                 {QUICK_PROMPTS.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -98,16 +101,18 @@ export function MessageList({
                       key={item.title}
                       type="button"
                       onClick={() => onQuickPrompt(item.prompt)}
-                      className="p-3.5 rounded-xl bg-white hover:bg-[#FAF9F7] border border-[#E5E3DC] hover:border-[#D1CEC5] transition-colors flex flex-col gap-2 min-h-[44px]"
+                      className="p-3.5 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors flex flex-col gap-2.5 min-h-[44px]"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-[#F4F3EF] border border-[#E5E3DC] flex items-center justify-center text-[#52525B]">
+                      <div
+                        className={`w-8 h-8 rounded-lg border flex items-center justify-center ${item.tintClass}`}
+                      >
                         <Icon className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#18181B] leading-snug">
+                        <div className="text-xs font-semibold text-[var(--ink-primary)] leading-snug">
                           {item.title}
                         </div>
-                        <div className="text-[11px] text-[#52525B] mt-0.5 leading-relaxed">
+                        <div className="text-[11px] text-[var(--ink-secondary)] mt-1 leading-relaxed">
                           {item.subtitle}
                         </div>
                       </div>
@@ -126,16 +131,16 @@ export function MessageList({
               }`}
             >
               {msg.role === "assistant" && (
-                <div className="w-7 h-7 rounded-lg bg-white border border-[#E5E3DC] flex items-center justify-center shrink-0 mt-0.5">
-                  <AetherLogo size={15} />
+                <div className="w-7 h-7 rounded-lg bg-[var(--surface-card)] border border-[var(--border-strong)] flex items-center justify-center shrink-0 mt-0.5">
+                  <AetherLogo size={16} />
                 </div>
               )}
 
               <div
                 className={`min-w-0 max-w-[90%] sm:max-w-[85%] rounded-xl px-3.5 py-3 text-[13.5px] leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-[#F4F3EF] border border-[#E5E3DC] text-[#18181B] rounded-br-sm"
-                    : "bg-white border border-[#E5E3DC] text-[#18181B] rounded-bl-sm"
+                    ? "bg-[var(--surface-elevated)] border border-[var(--accent-border)] text-[var(--ink-primary)] rounded-br-sm"
+                    : "bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--ink-primary)] rounded-bl-sm"
                 }`}
               >
                 {msg.role === "assistant" && msg.toolCalls && msg.toolCalls.length > 0 && (
@@ -152,20 +157,20 @@ export function MessageList({
                   isStreaming &&
                   msg.role === "assistant" &&
                   (!msg.toolCalls || msg.toolCalls.length === 0) && (
-                    <div className="text-xs text-[#52525B]">Generating response...</div>
+                    <div className="text-xs text-[var(--ink-muted)]">Generating response...</div>
                   )
                 )}
 
                 {msg.stagedDiffs && msg.stagedDiffs.length > 0 && (
-                  <div className="mt-3 p-2.5 rounded-lg bg-[#F0FDFA] border border-[#CCFBF1]">
+                  <div className="mt-3 p-2.5 rounded-lg bg-[var(--accent-teal-tint)] border border-[#14B8A6]/30">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <ShieldCheck
-                          className="w-4 h-4 text-[#0F766E] shrink-0"
+                          className="w-4 h-4 text-[var(--accent-teal)] shrink-0"
                           strokeWidth={1.8}
                           aria-hidden="true"
                         />
-                        <span className="text-xs font-medium text-[#18181B] tabular-nums">
+                        <span className="text-xs font-medium text-[var(--ink-primary)] tabular-nums">
                           {msg.stagedDiffs.length} staged change
                           {msg.stagedDiffs.length === 1 ? "" : "s"}
                         </span>
@@ -175,7 +180,7 @@ export function MessageList({
                         <button
                           type="button"
                           onClick={() => onOpenReview(msg.stagedDiffs!)}
-                          className="px-2.5 py-1.5 text-xs font-medium bg-[#0F766E] hover:bg-[#115E59] text-white rounded-lg inline-flex items-center gap-1.5 transition-colors"
+                          className="studio-cta px-2.5 py-1.5 text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-opacity"
                         >
                           <Eye className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
                           <span>Review & Save</span>
@@ -186,16 +191,20 @@ export function MessageList({
                 )}
 
                 {msg.role === "assistant" && msg.content && (
-                  <div className="mt-2 pt-2 border-t border-[#E5E3DC] flex items-center justify-end">
+                  <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-end">
                     <button
                       type="button"
                       onClick={() => copyToClipboard(msg.id, msg.content)}
-                      className="p-1.5 hover:bg-[#F4F3EF] rounded-md text-[#52525B] hover:text-[#18181B] transition-colors"
+                      className="p-1.5 hover:bg-[var(--surface-hover)] rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
                       aria-label="Copy response"
                       title="Copy response"
                     >
                       {copiedId === msg.id ? (
-                        <Check className="w-3.5 h-3.5 text-[#047857]" strokeWidth={2} aria-hidden="true" />
+                        <Check
+                          className="w-3.5 h-3.5 text-[var(--status-success)]"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
                       ) : (
                         <Copy className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
                       )}
@@ -205,8 +214,8 @@ export function MessageList({
               </div>
 
               {msg.role === "user" && (
-                <div className="w-7 h-7 rounded-lg bg-[#F4F3EF] border border-[#E5E3DC] flex items-center justify-center shrink-0 mt-0.5">
-                  <User className="w-3.5 h-3.5 text-[#52525B]" strokeWidth={1.8} aria-hidden="true" />
+                <div className="w-7 h-7 rounded-lg bg-[var(--accent-tint)] border border-[var(--accent-border)] flex items-center justify-center shrink-0 mt-0.5">
+                  <User className="w-3.5 h-3.5 text-[#38BDF8]" strokeWidth={1.8} aria-hidden="true" />
                 </div>
               )}
             </div>

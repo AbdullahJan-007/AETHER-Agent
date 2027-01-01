@@ -15,22 +15,20 @@ function renderInline(text: string): React.ReactNode[] {
   let key = 0;
 
   while ((match = tokenRegex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index));
-    }
+    if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
     const token = match[0];
     if (token.startsWith("`") && token.endsWith("`")) {
       parts.push(
         <code
           key={key++}
-          className="px-1.5 py-0.5 rounded bg-[#F4F3EF] border border-[#E5E3DC] font-mono text-[12px] text-[#18181B] break-all"
+          className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border-subtle)] font-mono text-[12px] text-[var(--accent-teal)] break-all"
         >
           {token.slice(1, -1)}
         </code>
       );
     } else if (token.startsWith("**") && token.endsWith("**")) {
       parts.push(
-        <strong key={key++} className="font-semibold text-[#18181B]">
+        <strong key={key++} className="font-semibold text-[var(--ink-primary)]">
           {token.slice(2, -2)}
         </strong>
       );
@@ -43,7 +41,7 @@ function renderInline(text: string): React.ReactNode[] {
             href={linkMatch[2]}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#0F766E] underline underline-offset-2 hover:text-[#115E59] break-all"
+            className="text-[var(--accent-teal)] underline underline-offset-2 hover:opacity-80 break-all"
           >
             {linkMatch[1]}
           </a>
@@ -55,17 +53,10 @@ function renderInline(text: string): React.ReactNode[] {
     lastIndex = match.index + token.length;
   }
 
-  if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex));
-  }
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
   return parts;
 }
 
-/**
- * Lightweight, zero-XSS Markdown renderer for assistant messages.
- * Renders headings, lists, inline code, links, tables (horizontally scrollable),
- * and fenced code blocks without dangerouslySetInnerHTML.
- */
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   const blocks: React.ReactNode[] = [];
   const fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
@@ -80,22 +71,20 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     while (i < lines.length) {
       const line = lines[i];
       const trimmed = line.trim();
-
       if (!trimmed) {
         i++;
         continue;
       }
 
-      // Headings
       const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
       if (hMatch) {
         const level = hMatch[1].length;
         const headingClass =
           level === 1
-            ? "text-base font-semibold text-[#18181B] tracking-tight mt-4 mb-1.5"
+            ? "text-base font-semibold text-[var(--ink-primary)] tracking-tight mt-4 mb-1.5"
             : level === 2
-            ? "text-[15px] font-semibold text-[#18181B] tracking-tight mt-3.5 mb-1.5"
-            : "text-sm font-semibold text-[#18181B] mt-3 mb-1";
+            ? "text-[15px] font-semibold text-[var(--ink-primary)] tracking-tight mt-3.5 mb-1.5"
+            : "text-sm font-semibold text-[var(--ink-primary)] mt-3 mb-1";
         blocks.push(
           <div key={blockKey++} className={headingClass}>
             {renderInline(hMatch[2])}
@@ -105,7 +94,6 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         continue;
       }
 
-      // Markdown table
       if (trimmed.startsWith("|") && i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
         const tableLines: string[] = [];
         while (i < lines.length && lines[i].trim().startsWith("|")) {
@@ -113,13 +101,9 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           i++;
         }
         const rows = tableLines
-          .filter((r) => !/^\|[\s:-]+\|$/.test(r.replace(/\|/g, "|")))
+          .filter((r) => !/^\|[\s:-]+\|$/.test(r))
           .map((r) =>
-            r
-              .replace(/^\|/, "")
-              .replace(/\|$/, "")
-              .split("|")
-              .map((c) => c.trim())
+            r.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim())
           );
 
         if (rows.length > 0) {
@@ -127,23 +111,23 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           blocks.push(
             <div
               key={blockKey++}
-              className="overflow-x-auto my-2.5 border border-[#E5E3DC] rounded-lg"
+              className="overflow-x-auto my-2.5 border border-[var(--border-subtle)] rounded-lg"
             >
               <table className="w-full text-left text-xs border-collapse tabular-nums">
-                <thead className="bg-[#F4F3EF] border-b border-[#E5E3DC]">
+                <thead className="bg-[var(--surface-subtle)] border-b border-[var(--border-subtle)]">
                   <tr>
                     {header.map((cell, ci) => (
-                      <th key={ci} className="px-2.5 py-1.5 font-semibold text-[#18181B]">
+                      <th key={ci} className="px-2.5 py-1.5 font-semibold text-[var(--ink-primary)]">
                         {renderInline(cell)}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E3DC]">
+                <tbody className="divide-y divide-[var(--border-subtle)]">
                   {body.map((row, ri) => (
                     <tr key={ri}>
                       {row.map((cell, ci) => (
-                        <td key={ci} className="px-2.5 py-1.5 text-[#52525B]">
+                        <td key={ci} className="px-2.5 py-1.5 text-[var(--ink-secondary)]">
                           {renderInline(cell)}
                         </td>
                       ))}
@@ -157,7 +141,6 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         continue;
       }
 
-      // Bullet / numbered lists
       if (/^([-*]|\d+\.)\s+/.test(trimmed)) {
         const items: string[] = [];
         const isOrdered = /^\d+\./.test(trimmed);
@@ -171,7 +154,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             key={blockKey++}
             className={`${
               isOrdered ? "list-decimal" : "list-disc"
-            } pl-5 my-2 space-y-1 text-[#18181B] leading-relaxed`}
+            } pl-5 my-2 space-y-1 text-[var(--ink-primary)] leading-relaxed`}
           >
             {items.map((item, idx) => (
               <li key={idx}>{renderInline(item)}</li>
@@ -181,7 +164,6 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         continue;
       }
 
-      // Regular paragraph
       const paraLines: string[] = [line];
       i++;
       while (
@@ -193,7 +175,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         i++;
       }
       blocks.push(
-        <p key={blockKey++} className="mb-2.5 last:mb-0 leading-relaxed text-[#18181B] break-words">
+        <p key={blockKey++} className="mb-2.5 last:mb-0 leading-relaxed text-[var(--ink-primary)] break-words">
           {renderInline(paraLines.join(" "))}
         </p>
       );
@@ -201,22 +183,14 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   };
 
   while ((match = fenceRegex.exec(content)) !== null) {
-    if (match.index > lastIndex) {
-      pushTextSegment(content.slice(lastIndex, match.index));
-    }
+    if (match.index > lastIndex) pushTextSegment(content.slice(lastIndex, match.index));
     blocks.push(
-      <CodeBlock
-        key={blockKey++}
-        language={match[1] || "text"}
-        code={match[2].replace(/\n$/, "")}
-      />
+      <CodeBlock key={blockKey++} language={match[1] || "text"} code={match[2].replace(/\n$/, "")} />
     );
     lastIndex = match.index + match[0].length;
   }
 
-  if (lastIndex < content.length) {
-    pushTextSegment(content.slice(lastIndex));
-  }
+  if (lastIndex < content.length) pushTextSegment(content.slice(lastIndex));
 
   return <div className="min-w-0 max-w-full">{blocks}</div>;
 }

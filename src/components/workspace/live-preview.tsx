@@ -14,17 +14,14 @@ function extractHtmlFromCode(source: string, filename?: string | null): string |
   const trimmed = source.trim();
   if (!trimmed) return null;
 
-  // Full HTML document
   if (/<!doctype html/i.test(trimmed) || /<html[\s>]/i.test(trimmed)) {
     return trimmed;
   }
 
-  // Raw HTML or SVG snippet
   if (filename?.endsWith(".html") || filename?.endsWith(".svg")) {
     return buildTailwindShell(trimmed);
   }
 
-  // React / TSX / JSX: extract JSX inside return ( ... )
   const returnMatch = trimmed.match(/return\s*\(\s*([\s\S]*?)\s*\)\s*;?\s*\}/);
   if (returnMatch && returnMatch[1]) {
     const jsx = returnMatch[1]
@@ -34,7 +31,6 @@ function extractHtmlFromCode(source: string, filename?: string | null): string |
     return buildTailwindShell(jsx);
   }
 
-  // Markdown fenced html / tsx / jsx block
   const fenceMatch = trimmed.match(/```(?:html|tsx|jsx)\s*\n([\s\S]*?)```/i);
   if (fenceMatch && fenceMatch[1]) {
     return extractHtmlFromCode(fenceMatch[1], "preview.tsx");
@@ -51,7 +47,7 @@ function buildTailwindShell(bodyHtml: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: #fafaf9; color: #1c1917; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: #0B0D12; color: #F3F5F9; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -67,13 +63,11 @@ export function LivePreview({ latestAssistantContent = "" }: LivePreviewProps) {
   const [reloadKey, setReloadKey] = useState(0);
 
   const previewTarget = useMemo(() => {
-    // 1. Check currently selected UI file
     if (selectedFile && selectedFileContent) {
       const html = extractHtmlFromCode(selectedFileContent, selectedFile);
       if (html) return { label: selectedFile, html };
     }
 
-    // 2. Check staged diffs for UI files
     for (let i = stagedDiffs.length - 1; i >= 0; i--) {
       const diff = stagedDiffs[i];
       if (diff.newContent && /\.(html|tsx|jsx|svg)$/i.test(diff.filePath)) {
@@ -82,13 +76,11 @@ export function LivePreview({ latestAssistantContent = "" }: LivePreviewProps) {
       }
     }
 
-    // 3. Check latest assistant message for HTML/JSX preview block
     if (latestAssistantContent) {
       const html = extractHtmlFromCode(latestAssistantContent, "chat-preview.tsx");
       if (html) return { label: "Latest AI UI Response", html };
     }
 
-    // 4. Fallback to virtualFiles entry page (e.g. src/app/page.tsx or index.html)
     const entryKey = Object.keys(virtualFiles).find((k) =>
       /(index\.html|page\.tsx|App\.tsx)$/i.test(k)
     );
@@ -108,85 +100,87 @@ export function LivePreview({ latestAssistantContent = "" }: LivePreviewProps) {
       : "w-full";
 
   return (
-    <div className="flex flex-col h-full bg-stone-50/70 select-none text-xs">
-      {/* Preview Toolbar */}
-      <div className="p-2 border-b border-[#E5E3DC] bg-[#F4F3EF] flex items-center justify-between gap-2 shrink-0">
+    <div className="flex flex-col h-full bg-[var(--bg-rail)] select-none text-xs">
+      <div className="p-2 border-b border-[var(--border-subtle)] bg-[var(--surface-card)] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Eye className="w-3.5 h-3.5 text-[#0F766E] shrink-0" strokeWidth={1.8} aria-hidden="true" />
-          <span className="font-mono text-[11px] font-medium text-[#18181B] truncate">
+          <Eye className="w-3.5 h-3.5 text-[var(--accent-teal)] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+          <span className="font-mono text-[11px] font-medium text-[var(--ink-primary)] truncate">
             {previewTarget?.label || "No UI Preview"}
           </span>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          <div className="flex items-center bg-stone-100 rounded-lg p-0.5 border border-stone-200/70">
+          <div className="flex items-center bg-[var(--surface-subtle)] rounded-lg p-0.5 border border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={() => setViewport("mobile")}
-              className={`p-1 rounded-md cursor-pointer transition-colors ${
+              aria-label="Mobile preview (375px)"
+              className={`p-1 rounded-md transition-colors ${
                 viewport === "mobile"
-                  ? "bg-white text-orange-600 shadow-2xs"
-                  : "text-stone-500 hover:text-stone-800"
+                  ? "bg-[var(--surface-elevated)] text-[#38BDF8]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               }`}
               title="Mobile preview (375px)"
             >
-              <Smartphone className="w-3.5 h-3.5" />
+              <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => setViewport("tablet")}
-              className={`p-1 rounded-md cursor-pointer transition-colors ${
+              aria-label="Tablet preview (768px)"
+              className={`p-1 rounded-md transition-colors ${
                 viewport === "tablet"
-                  ? "bg-white text-orange-600 shadow-2xs"
-                  : "text-stone-500 hover:text-stone-800"
+                  ? "bg-[var(--surface-elevated)] text-[#38BDF8]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               }`}
               title="Tablet preview (768px)"
             >
-              <Tablet className="w-3.5 h-3.5" />
+              <Tablet className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => setViewport("desktop")}
-              className={`p-1 rounded-md cursor-pointer transition-colors ${
+              aria-label="Full width preview"
+              className={`p-1 rounded-md transition-colors ${
                 viewport === "desktop"
-                  ? "bg-white text-orange-600 shadow-2xs"
-                  : "text-stone-500 hover:text-stone-800"
+                  ? "bg-[var(--surface-elevated)] text-[#38BDF8]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               }`}
               title="Full width preview"
             >
-              <Monitor className="w-3.5 h-3.5" />
+              <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-stone-800 cursor-pointer"
+            aria-label="Reload preview"
+            className="p-1.5 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             title="Reload preview"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Sandboxed Iframe Canvas */}
-      <div className="flex-1 overflow-auto p-2 sm:p-3 flex justify-center items-stretch bg-stone-100/70">
+      <div className="flex-1 overflow-auto p-2 sm:p-3 flex justify-center items-stretch bg-[var(--bg-canvas)]">
         {previewTarget ? (
           <iframe
             key={`${previewTarget.label}-${reloadKey}`}
             title="AETHER Live UI Preview"
             sandbox="allow-scripts"
             srcDoc={previewTarget.html}
-            className={`${frameWidth} h-full min-h-[320px] bg-white rounded-xl border border-stone-200 shadow-sm transition-all duration-200`}
+            className={`${frameWidth} h-full min-h-[320px] bg-white rounded-xl border border-[var(--border-strong)] shadow-lg transition-all duration-200`}
           />
         ) : (
-          <div className="flex flex-col items-center justify-center text-center p-8 max-w-xs text-stone-400">
-            <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/70 flex items-center justify-center mb-3">
-              <Sparkles className="w-5 h-5 text-orange-500" />
+          <div className="flex flex-col items-center justify-center text-center p-8 max-w-xs text-[var(--ink-muted)]">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-tint)] border border-[var(--accent-border)] flex items-center justify-center mb-3">
+              <Sparkles className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />
             </div>
-            <p className="text-xs font-semibold text-stone-700">Live UI Preview Ready</p>
-            <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
-              Select any HTML/TSX file or ask AETHER to design a UI component—it renders interactively right here.
+            <p className="text-xs font-semibold text-[var(--ink-primary)]">Live UI Preview Ready</p>
+            <p className="text-[11px] text-[var(--ink-secondary)] mt-1 leading-relaxed">
+              Select any HTML/TSX file or ask AETHER to design a UI component—it renders interactively here.
             </p>
           </div>
         )}

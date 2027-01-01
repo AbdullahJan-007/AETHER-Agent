@@ -9,10 +9,6 @@ export interface CodeBlockProps {
   filename?: string;
 }
 
-/**
- * Contained dark code block with 1-click copy and strict horizontal scroll containment
- * so long code lines never break mobile viewports.
- */
 export function CodeBlock({ code, language, filename }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
 
@@ -23,16 +19,16 @@ export function CodeBlock({ code, language, filename }: CodeBlockProps) {
   };
 
   return (
-    <div className="my-2.5 rounded-lg border border-[#3F3F46] bg-[#18181B] overflow-hidden max-w-full">
-      <div className="h-8 px-3 bg-[#27272A] border-b border-[#3F3F46] flex items-center justify-between gap-2">
-        <span className="text-[11px] font-mono text-[#A1A1AA] truncate">
+    <div className="my-2.5 rounded-lg border border-[var(--code-border)] bg-[var(--code-bg)] overflow-hidden max-w-full">
+      <div className="h-8 px-3 bg-[var(--code-header)] border-b border-[var(--code-border)] flex items-center justify-between gap-2">
+        <span className="text-[11px] font-mono text-[var(--code-muted)] truncate">
           {filename || language || "text"}
         </span>
         <button
           type="button"
           onClick={handleCopy}
           aria-label="Copy code"
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-sans text-[#D4D4D8] hover:text-white hover:bg-[#3F3F46] transition-colors"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-sans text-[var(--code-muted)] hover:text-white hover:bg-white/10 transition-colors"
         >
           {copied ? (
             <>
@@ -47,7 +43,7 @@ export function CodeBlock({ code, language, filename }: CodeBlockProps) {
           )}
         </button>
       </div>
-      <pre className="p-3 overflow-x-auto text-[12.5px] leading-5 font-mono text-[#F4F4F5] tabular-nums">
+      <pre className="p-3 overflow-x-auto text-[12.5px] leading-5 font-mono text-[var(--code-ink)] tabular-nums">
         <code>{code}</code>
       </pre>
     </div>

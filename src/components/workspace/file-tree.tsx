@@ -87,29 +87,30 @@ export function FileTree() {
 
   const getFileIcon = (filePath: string) => {
     if (filePath.endsWith(".ts") || filePath.endsWith(".tsx")) {
-      return <FileCode className="w-3.5 h-3.5 text-blue-500 shrink-0" strokeWidth={1.9} />;
+      return <FileCode className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
     }
     if (filePath.endsWith(".json")) {
-      return <FileJson className="w-3.5 h-3.5 text-amber-500 shrink-0" strokeWidth={1.9} />;
+      return <FileJson className="w-3.5 h-3.5 text-[var(--accent-copper)] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
     }
-    return <FileText className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.9} />;
+    return <FileText className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" strokeWidth={1.8} aria-hidden="true" />;
   };
 
   return (
-    <div className="flex flex-col h-full bg-white/70 select-none text-xs">
-      <div className="p-2.5 border-b border-stone-200/70 space-y-2">
+    <div className="flex flex-col h-full bg-[var(--bg-rail)] select-none text-xs">
+      <div className="p-2.5 border-b border-[var(--border-subtle)] space-y-2">
         <div className="flex items-center gap-1.5">
           <div className="relative flex-1">
             <Search
-              className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5"
-              strokeWidth={1.9}
+              className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-2.5 top-2.5"
+              strokeWidth={1.8}
+              aria-hidden="true"
             />
             <input
               type="text"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Search files..."
-              className="w-full bg-[#F4F3EF] text-[#18181B] pl-8 pr-2.5 py-1.5 rounded-lg border border-[#E5E3DC] text-xs focus:bg-white focus:border-[#0F766E] focus:outline-hidden placeholder:text-[#71717A]"
+              className="w-full bg-[var(--surface-card)] text-[var(--ink-primary)] pl-8 pr-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] text-xs focus:border-[var(--border-focus)] focus:outline-hidden placeholder:text-[var(--ink-muted)]"
             />
           </div>
 
@@ -118,7 +119,7 @@ export function FileTree() {
             onClick={() => setIsCreating((v) => !v)}
             aria-label="Create new file or folder"
             title="Create new file or folder (e.g. src/components/Button.tsx)"
-            className="p-2 rounded-lg bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] border border-[#CCFBF1] transition-colors shrink-0"
+            className="p-2 rounded-lg bg-[var(--accent-teal-tint)] hover:bg-[#14B8A6]/20 text-[var(--accent-teal)] border border-[#14B8A6]/30 transition-colors shrink-0"
           >
             <FilePlus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
           </button>
@@ -132,11 +133,11 @@ export function FileTree() {
               onChange={(e) => setNewPath(e.target.value)}
               placeholder="e.g. src/components/Card.tsx"
               autoFocus
-              className="flex-1 bg-white text-[#18181B] px-2.5 py-1.5 rounded-lg border border-[#0F766E] text-xs font-mono focus:outline-hidden"
+              className="flex-1 bg-[var(--surface-card)] text-[var(--ink-primary)] px-2.5 py-1.5 rounded-lg border border-[var(--border-focus)] text-xs font-mono focus:outline-hidden placeholder:text-[var(--ink-muted)]"
             />
             <button
               type="submit"
-              className="p-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white"
+              className="studio-cta p-1.5 rounded-lg"
               aria-label="Create file"
               title="Create"
             >
@@ -148,10 +149,11 @@ export function FileTree() {
                 setIsCreating(false);
                 setNewPath("");
               }}
-              className="p-1.5 rounded-lg hover:bg-stone-200 text-stone-500 cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--ink-secondary)]"
+              aria-label="Cancel"
               title="Cancel"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </form>
         )}
@@ -159,7 +161,7 @@ export function FileTree() {
 
       <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5">
         {filteredTree.length === 0 ? (
-          <div className="p-6 text-center text-stone-400 text-xs">
+          <div className="p-6 text-center text-[var(--ink-muted)] text-xs">
             {fileTree.length === 0
               ? "No files detected. Create a file or open a folder."
               : "No matching files."}
@@ -173,15 +175,15 @@ export function FileTree() {
               <div
                 key={item.path}
                 onClick={() => !isDir && handleSelectFile(item.path)}
-                className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg transition-colors font-mono text-[11px] cursor-pointer ${
+                className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg transition-colors font-mono text-[11px] cursor-pointer border ${
                   isSelected
-                    ? "bg-orange-50 text-orange-950 font-semibold border border-orange-200/80"
-                    : "text-stone-700 hover:bg-stone-100/80"
-                } ${isDir ? "font-semibold text-stone-900" : ""}`}
+                    ? "bg-[var(--accent-tint)] text-[var(--ink-primary)] font-medium border-[var(--accent-border)]"
+                    : "text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] border-transparent"
+                } ${isDir ? "font-semibold text-[var(--ink-primary)]" : ""}`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {isDir ? (
-                    <Folder className="w-3.5 h-3.5 text-amber-500 shrink-0" strokeWidth={1.9} />
+                    <Folder className="w-3.5 h-3.5 text-[var(--accent-copper)] shrink-0" strokeWidth={1.8} aria-hidden="true" />
                   ) : (
                     getFileIcon(item.path)
                   )}
@@ -192,10 +194,11 @@ export function FileTree() {
                   <button
                     type="button"
                     onClick={(e) => handleDeleteFile(item.path, e)}
-                    className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-rose-100 text-stone-400 hover:text-rose-600 transition-opacity cursor-pointer shrink-0"
+                    className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-[var(--status-error-bg)] text-[var(--ink-muted)] hover:text-[var(--status-error)] transition-opacity shrink-0"
+                    aria-label="Delete file"
                     title="Delete file"
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="w-3 h-3" aria-hidden="true" />
                   </button>
                 )}
               </div>
