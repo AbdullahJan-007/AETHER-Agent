@@ -109,17 +109,18 @@ export function FileTree() {
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Search files..."
-              className="w-full bg-stone-50 text-stone-800 pl-8 pr-2.5 py-1.5 rounded-xl border border-stone-200 text-xs focus:outline-hidden focus:ring-1 focus:ring-orange-500 placeholder:text-stone-400"
+              className="w-full bg-[#F4F3EF] text-[#18181B] pl-8 pr-2.5 py-1.5 rounded-lg border border-[#E5E3DC] text-xs focus:bg-white focus:border-[#0F766E] focus:outline-hidden placeholder:text-[#71717A]"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setIsCreating((v) => !v)}
+            aria-label="Create new file or folder"
             title="Create new file or folder (e.g. src/components/Button.tsx)"
-            className="p-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200/80 transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-lg bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] border border-[#CCFBF1] transition-colors shrink-0"
           >
-            <FilePlus className="w-3.5 h-3.5" strokeWidth={2} />
+            <FilePlus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
@@ -131,14 +132,15 @@ export function FileTree() {
               onChange={(e) => setNewPath(e.target.value)}
               placeholder="e.g. src/components/Card.tsx"
               autoFocus
-              className="flex-1 bg-white text-stone-800 px-2.5 py-1.5 rounded-lg border border-orange-300 text-xs font-mono focus:outline-hidden focus:ring-1 focus:ring-orange-500"
+              className="flex-1 bg-white text-[#18181B] px-2.5 py-1.5 rounded-lg border border-[#0F766E] text-xs font-mono focus:outline-hidden"
             />
             <button
               type="submit"
-              className="p-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white"
+              aria-label="Create file"
               title="Create"
             >
-              <Check className="w-3.5 h-3.5" />
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"

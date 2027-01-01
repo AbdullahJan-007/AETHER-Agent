@@ -1,0 +1,13 @@
+{
+  "version": "3.0.0",
+  "branch": "feat/v3-production-overhaul",
+  "phases": {
+    "phase_0_plan": { "owner": "jan", "status": "done" },
+    "phase_1_architecture": { "owner": "principal-architect", "status": "done" },
+    "phase_2_uiux": { "owner": "principal-uiux", "status": "done" },
+    "phase_3_backend": { "owner": "principal-backend", "status": "done" },
+    "phase_4_frontend": { "owner": "principal-frontend", "status": "done" },
+    "phase_5_qa": { "owner": "principal-qa", "status": "done" },
+    "phase_6_appsec": { "owner": "appsec-auditor", "status": "done" }
+  }
+}

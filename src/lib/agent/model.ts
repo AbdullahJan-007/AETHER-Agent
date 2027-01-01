@@ -18,19 +18,36 @@ export const DEFAULT_FALLBACK_MODELS = [
   "gemini-flash-lite-latest",
 ];
 
+/**
+ * Strict BYOK Quota Isolation (INV-02):
+ * - When `apiKey !== undefined`, the caller explicitly requested BYOK mode.
+ *   We MUST validate and return ONLY that user-supplied key and NEVER fall back
+ *   to `process.env.GOOGLE_API_KEY` or `process.env.GEMINI_API_KEY`.
+ * - Only when `apiKey === undefined` do we resolve the server's configured key.
+ */
 export function resolveApiKey(apiKey?: string): string {
-  const key = (
-    apiKey ||
+  if (apiKey !== undefined) {
+    const userKey = apiKey.trim();
+    if (!userKey) {
+      throw new Error(
+        "Your personal Gemini API key is empty. Enter a valid key in Settings or clear it to use server mode."
+      );
+    }
+    return userKey;
+  }
+
+  const serverKey = (
     process.env.GOOGLE_API_KEY ||
     process.env.GEMINI_API_KEY ||
     ""
   ).trim();
-  if (!key) {
+
+  if (!serverKey) {
     throw new Error(
-      "Missing Google Gemini API key. Click 'API Key' in the top header or set GOOGLE_API_KEY in your environment variables."
+      "Missing Google Gemini API key. Open Settings in the header to add your own Gemini API key, or configure GOOGLE_API_KEY on the server."
     );
   }
-  return key;
+  return serverKey;
 }
 
 /**
@@ -81,7 +98,6 @@ export function isRetryableModelError(err: unknown): boolean {
   );
 }
 
-// Keep alias for backward-compatible unit tests
 export const isModelNotFoundError = isRetryableModelError;
 
 /**

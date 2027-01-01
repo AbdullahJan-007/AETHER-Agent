@@ -1,57 +1,51 @@
-// AETHER service worker — app-shell caching only.
-// Deliberately does NOT cache /api/chat or any dynamic response: AI output
-// should never be served stale. This exists so the UI itself (HTML/CSS/JS/icons)
-// loads instantly and the PWA install prompt is available, not to fake offline AI.
+// AETHER service worker v2 — Network-First shell caching.
+// Ensures mobile and desktop users always receive the latest UI after deploys,
+// while falling back to cache only when genuinely offline.
 
-const CACHE_NAME = "aether-shell-v1";
-const SHELL_ASSETS = [
-  "/",
-  "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-];
+const CACHE_NAME = "aether-shell-v2";
+const SHELL_ASSETS = ["/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => {
-      // Best-effort — a failed precache shouldn't block install
-    })
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
-  // Never touch API calls or non-GET requests — always go straight to the network.
+  // Never cache API calls or non-GET requests
   if (url.pathname.startsWith("/api/") || event.request.method !== "GET") {
     return;
   }
 
-  // Cache-first for the static app shell; falls back to network, and updates
-  // the cache in the background when the network does respond.
+  // Network-First: always fetch fresh UI/JS/CSS when online, cache fallback when offline
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response && response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached); // offline and not cached — nothing we can do for this asset
-
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok && url.origin === self.location.origin) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

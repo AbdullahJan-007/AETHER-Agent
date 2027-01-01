@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TerminalRunner } from "@/lib/terminal";
 import { SecretVault } from "@/lib/security";
-import { validateLocalRequest } from "@/lib/security/proxy";
+import { blockInCloudMode, validateLocalRequest } from "@/lib/security/proxy";
 
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
+  const cloudBlock = blockInCloudMode("/api/terminal");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(req);
   if (!security.allowed) return security.response!;
   try {

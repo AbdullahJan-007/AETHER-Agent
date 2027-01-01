@@ -6,58 +6,81 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 
-  /* AETHER Sunrise Design System (WCAG AA+ Warm Light Ergonomic Theme) */
-  --bg-gradient-start: #fff7ed;
-  --bg-gradient-mid: #fef2f2;
-  --bg-gradient-end: #f5f3ff;
+  /* AETHER v3.0 — Warm Paper & Deep Graphite Studio Palette (WCAG 2.1 AA+) */
+  --bg-canvas: #FAF9F7;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F4F3EF;
+  --surface-hover: #ECEAE3;
+  --surface-active: #E4E1D8;
 
-  --bg-root: #faf7f2;
-  --surface-card: #ffffff;
-  --surface-subtle: #fbf9f6;
-  --surface-hover: #f5f1eb;
-  --surface-active: #ece5dc;
+  --border-subtle: #E5E3DC;
+  --border-strong: #D1CEC5;
+  --border-focus: #0F766E;
 
-  --border-subtle: #e7ddd2;
-  --border-strong: #d6c8b8;
-  --border-focus: #ea580c;
+  --ink-primary: #18181B;
+  --ink-secondary: #52525B;
+  --ink-muted: #71717A;
 
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
-  --text-muted: #78716c;
+  /* Single Restrained Brand Accent (Deep Slate-Teal) */
+  --accent: #0F766E;
+  --accent-hover: #115E59;
+  --accent-subtle: #F0FDFA;
+  --accent-border: #CCFBF1;
+  --accent-ink: #FFFFFF;
 
-  --brand-orange: #f97316;
-  --brand-rose: #e11d48;
-  --brand-violet: #7c3aed;
+  /* Semantic Status & Diff Tokens */
+  --status-success: #047857;
+  --status-success-bg: #ECFDF5;
+  --status-success-border: #A7F3D0;
 
-  --diff-add-bg: #ecfdf5;
-  --diff-add-text: #065f46;
-  --diff-add-border: #a7f3d0;
+  --status-error: #BE123C;
+  --status-error-bg: #FFF1F2;
+  --status-error-border: #FECDD3;
 
-  --diff-del-bg: #fef2f2;
-  --diff-del-text: #991b1b;
-  --diff-del-border: #fecaca;
+  --status-warning: #B45309;
+  --status-warning-bg: #FFFBEB;
+  --status-warning-border: #FDE68A;
 
-  --warning-bg: #fffbeb;
-  --warning-text: #92400e;
-  --warning-border: #fde68a;
+  /* Dark Code Surface */
+  --code-bg: #18181B;
+  --code-surface: #27272A;
+  --code-border: #3F3F46;
+  --code-ink: #F4F4F5;
+  --code-muted: #A1A1AA;
 }
 
 @theme inline {
-  --color-background: var(--bg-root);
-  --color-foreground: var(--text-primary);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--ink-primary);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
 
-/* Base Body Styles */
-html, body {
-  background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
-  background-attachment: fixed;
-  color: var(--text-primary);
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
   height: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* Tabular precision for counters, line numbers, diffs, timestamps */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Accessible keyboard focus ring (WCAG 2.2 Focus Appearance) */
@@ -66,9 +89,10 @@ html, body {
   outline-offset: 2px;
 }
 
-/* Respect user reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -76,7 +100,6 @@ html, body {
   }
 }
 
-/* Clean horizontal scrollbars for mobile pill bars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -85,7 +108,6 @@ html, body {
   scrollbar-width: none;
 }
 
-/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -94,9 +116,9 @@ html, body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  background: var(--ink-muted);
 }

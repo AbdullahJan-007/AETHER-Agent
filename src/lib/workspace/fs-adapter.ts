@@ -125,6 +125,9 @@ export class FsAdapter {
 
     // Verify realpath to guard against symlink target outside workspace
     const realFilePath = fs.realpathSync(validation.canonicalPath);
+    if (PathGuard.isSensitivePath(realFilePath)) {
+      throw new Error(`Security refusal: Resolved symlink target for "${filePath}" is a sensitive file.`);
+    }
     const rootCheck = PathGuard.validateRoot(rootPath);
     const realRoot = fs.realpathSync(rootCheck.canonicalPath);
     const relative = path.relative(realRoot, realFilePath);

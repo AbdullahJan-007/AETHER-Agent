@@ -190,13 +190,13 @@ export function ReviewDialog({
       aria-labelledby="review-dialog-title"
     >
       <div className="w-full max-w-3xl max-h-[88dvh] flex flex-col bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
-        <div className="h-1.5 w-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600" />
+        <div className="h-1 w-full bg-[#0F766E]" />
 
-        <div className="p-4 sm:p-5 border-b border-stone-100 flex items-start justify-between bg-stone-50/60">
+        <div className="p-4 sm:p-5 border-b border-[#E5E3DC] flex items-start justify-between bg-[#FAF9F7]">
           <div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-orange-500" strokeWidth={1.9} aria-hidden="true" />
-              <h2 id="review-dialog-title" className="text-base sm:text-lg font-bold text-stone-900">
+              <ShieldCheck className="w-5 h-5 text-[#0F766E]" strokeWidth={1.8} aria-hidden="true" />
+              <h2 id="review-dialog-title" className="text-base sm:text-lg font-semibold text-[#18181B]">
                 Review & Save Proposed Changes
               </h2>
             </div>
@@ -403,9 +403,9 @@ export function ReviewDialog({
               type="button"
               disabled={isSaving || selectedPaths.size === 0}
               onClick={handleSave}
-              className="px-4 py-2 text-xs font-semibold bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-600 hover:to-rose-700 text-white rounded-lg shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-all"
+              className="px-4 py-2 text-xs font-medium bg-[#0F766E] hover:bg-[#115E59] text-white rounded-lg flex items-center gap-1.5 disabled:opacity-50 transition-colors tabular-nums"
             >
-              <Save className="w-3.5 h-3.5" strokeWidth={1.9} />
+              <Save className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
               {isSaving
                 ? "Saving..."
                 : `Save ${selectedPaths.size} File${selectedPaths.size === 1 ? "" : "s"}`}

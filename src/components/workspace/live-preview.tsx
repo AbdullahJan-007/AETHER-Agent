@@ -110,10 +110,10 @@ export function LivePreview({ latestAssistantContent = "" }: LivePreviewProps) {
   return (
     <div className="flex flex-col h-full bg-stone-50/70 select-none text-xs">
       {/* Preview Toolbar */}
-      <div className="p-2 border-b border-stone-200/80 bg-white/90 flex items-center justify-between gap-2 shrink-0">
+      <div className="p-2 border-b border-[#E5E3DC] bg-[#F4F3EF] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Eye className="w-3.5 h-3.5 text-orange-500 shrink-0" strokeWidth={2} />
-          <span className="font-mono text-[11px] font-semibold text-stone-700 truncate">
+          <Eye className="w-3.5 h-3.5 text-[#0F766E] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+          <span className="font-mono text-[11px] font-medium text-[#18181B] truncate">
             {previewTarget?.label || "No UI Preview"}
           </span>
         </div>

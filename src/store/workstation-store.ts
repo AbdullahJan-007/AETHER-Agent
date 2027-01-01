@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import type { FileNode, StagedDiff } from "@/lib/workspace/diff-calculator";
 import { buildVirtualFileTree, isSensitiveRelativePath } from "@/lib/workspace/browser-fs";
+import { loadWorkspaceFromIdb, saveWorkspaceToIdb } from "@/lib/workspace/idb-store";
 
 export interface TerminalLogEntry {
   id: string;
@@ -36,13 +37,12 @@ const listeners = new Set<Listener>();
 
 const API_KEY_STORAGE = "aether:user_api_key:v1";
 const MODEL_STORAGE = "aether:selected_model:v1";
-const WORKSPACE_STORAGE = "aether:workspace:v1";
 
 export const AVAILABLE_MODELS = [
-  { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", tag: "Ultra Fast" },
-  { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash-Lite", tag: "Fast" },
-  { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", tag: "Balanced" },
-  { id: "gemini-4-argon", label: "Gemini 4 Argon", tag: "Deep Reasoning" },
+  { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", note: "Fastest (~1.3s)" },
+  { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash-Lite", note: "Lightweight" },
+  { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", note: "Balanced" },
+  { id: "gemini-4-argon", label: "Gemini 4 Argon", note: "Deep Reasoning" },
 ] as const;
 
 function loadStoredApiKey(): string {
@@ -63,39 +63,11 @@ function loadStoredModel(): string {
   }
 }
 
-export function loadStoredBrowserWorkspace(): {
+export async function hydrateStoredBrowserWorkspace(): Promise<{
   folderName: string;
   files: Record<string, string>;
-} | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(WORKSPACE_STORAGE);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (
-      parsed &&
-      typeof parsed.folderName === "string" &&
-      parsed.files &&
-      typeof parsed.files === "object"
-    ) {
-      return { folderName: parsed.folderName, files: parsed.files };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function persistBrowserWorkspace(folderName: string, files: Record<string, string>) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      WORKSPACE_STORAGE,
-      JSON.stringify({ folderName, files })
-    );
-  } catch {
-    // Ignore localStorage quota exceeded for very large folders
-  }
+} | null> {
+  return loadWorkspaceFromIdb();
 }
 
 let state: WorkstationState = {
@@ -147,7 +119,7 @@ export const workstationStore = {
       selectedFile: null,
       selectedFileContent: null,
     };
-    persistBrowserWorkspace(folderName, files);
+    void saveWorkspaceToIdb(folderName, files);
     notify();
   },
 
@@ -159,7 +131,7 @@ export const workstationStore = {
       virtualFiles: merged,
       fileTree: tree,
     };
-    persistBrowserWorkspace(state.projectRoot || "aether-workspace", merged);
+    void saveWorkspaceToIdb(state.projectRoot || "aether-workspace", merged);
     notify();
   },
 
@@ -179,7 +151,7 @@ export const workstationStore = {
       selectedFile: clean,
       selectedFileContent: content,
     };
-    persistBrowserWorkspace(state.projectRoot, merged);
+    void saveWorkspaceToIdb(state.projectRoot, merged);
     notify();
   },
 
@@ -194,7 +166,7 @@ export const workstationStore = {
       selectedFile: state.selectedFile === filePath ? null : state.selectedFile,
       selectedFileContent: state.selectedFile === filePath ? null : state.selectedFileContent,
     };
-    persistBrowserWorkspace(state.projectRoot || "aether-workspace", next);
+    void saveWorkspaceToIdb(state.projectRoot || "aether-workspace", next);
     notify();
   },
 

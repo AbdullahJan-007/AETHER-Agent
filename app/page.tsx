@@ -12,6 +12,7 @@ import {
 } from "@/components/workspace";
 import { TerminalDrawer } from "@/components/terminal";
 import { MessageList, ChatInput } from "@/components/chat";
+import { IconButton } from "@/components/ui/icon-button";
 import { useWorkstationStore, workstationStore } from "@/store/workstation-store";
 import { useConversations } from "@/hooks/use-conversations";
 import { useChatSession } from "@/hooks/use-chat-session";
@@ -41,7 +42,6 @@ export default function WorkstationPage() {
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
 
-  // Open sidebars automatically on desktop (>= 1024px), keep closed as drawers on mobile/tablet
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth >= 1024) {
       setIsLeftSidebarOpen(true);
@@ -99,9 +99,7 @@ export default function WorkstationPage() {
       if (workspaceMode === "browser") {
         if (selectedFile && savedPaths.includes(selectedFile)) {
           const latest = workstationStore.getState().virtualFiles[selectedFile];
-          if (latest !== undefined) {
-            setSelectedFile(selectedFile, latest);
-          }
+          if (latest !== undefined) setSelectedFile(selectedFile, latest);
         }
         return;
       }
@@ -112,9 +110,7 @@ export default function WorkstationPage() {
           `/api/workspace?action=tree&root=${encodeURIComponent(targetRoot)}`
         );
         const data = await res.json();
-        if (data.success && Array.isArray(data.tree)) {
-          setFileTree(data.tree);
-        }
+        if (data.success && Array.isArray(data.tree)) setFileTree(data.tree);
 
         if (selectedFile && savedPaths.includes(selectedFile)) {
           const readRes = await fetch(
@@ -123,9 +119,7 @@ export default function WorkstationPage() {
             )}&root=${encodeURIComponent(targetRoot)}`
           );
           const readData = await readRes.json();
-          if (readData.success) {
-            setSelectedFile(selectedFile, readData.content);
-          }
+          if (readData.success) setSelectedFile(selectedFile, readData.content);
         }
       } catch {
         // Ignore background refresh error
@@ -185,9 +179,7 @@ export default function WorkstationPage() {
   };
 
   const handleOpenReview = (changes?: ProposedChange[]) => {
-    if (changes && changes.length > 0) {
-      setActiveProposals(changes);
-    }
+    if (changes && changes.length > 0) setActiveProposals(changes);
     setIsReviewOpen(true);
   };
 
@@ -206,16 +198,17 @@ export default function WorkstationPage() {
   };
 
   return (
-    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-transparent select-none text-stone-900 font-sans">
-      {/* Mobile / Tablet Backdrop when either drawer is open */}
+    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-[#FAF9F7] text-[#18181B] font-sans">
+      {/* Mobile / Tablet Scrim */}
       {(isLeftSidebarOpen || isRightPanelOpen) && (
         <div
           onClick={closeMobileOverlays}
-          className="fixed inset-0 z-30 bg-stone-900/35 backdrop-blur-xs lg:hidden"
+          aria-hidden="true"
+          className="fixed inset-0 z-30 bg-[#18181B]/30 lg:hidden"
         />
       )}
 
-      {/* Left Sidebar: Fixed Drawer on Mobile/Tablet, Docked on Desktop */}
+      {/* Left Sidebar Drawer */}
       {isLeftSidebarOpen && (
         <div className="fixed inset-y-0 left-0 z-40 lg:static lg:z-auto h-full">
           <Sidebar
@@ -233,7 +226,7 @@ export default function WorkstationPage() {
         </div>
       )}
 
-      {/* Main Workspace Layout */}
+      {/* Main Column */}
       <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
         <WorkstationHeader
           activeRightTab={rightTab}
@@ -264,8 +257,7 @@ export default function WorkstationPage() {
         />
 
         <div className="flex flex-1 min-h-0 overflow-hidden">
-          {/* Center Chat Column */}
-          <main className="flex flex-col flex-1 min-w-0 min-h-0 lg:border-r border-stone-200/80 bg-white/40 backdrop-blur-xs">
+          <main className="flex flex-col flex-1 min-w-0 min-h-0 lg:border-r border-[#E5E3DC] bg-[#FAF9F7]">
             <ProjectSwitcher />
 
             <MessageList
@@ -290,12 +282,12 @@ export default function WorkstationPage() {
             )}
           </main>
 
-          {/* Right Panel: Fixed Drawer on Mobile/Tablet, Docked on Desktop */}
+          {/* Right Workspace & Preview Panel */}
           {isRightPanelOpen && (
-            <aside className="fixed inset-y-0 right-0 z-40 lg:static lg:z-auto flex flex-col w-[90vw] max-w-md lg:w-96 xl:w-[420px] shrink-0 bg-white/95 lg:bg-white/85 border-l border-stone-200/80 shadow-xl lg:shadow-none h-full">
-              {/* Mobile/Tablet Drawer Header with Tabs + Close */}
-              <div className="flex lg:hidden items-center justify-between px-3 py-2 border-b border-stone-200 bg-stone-50/90 shrink-0">
-                <div className="flex items-center gap-1 bg-stone-200/60 p-0.5 rounded-xl">
+            <aside className="fixed inset-y-0 right-0 z-40 lg:static lg:z-auto flex flex-col w-[92vw] max-w-[400px] lg:w-96 xl:w-[420px] shrink-0 bg-white border-l border-[#E5E3DC] shadow-xl lg:shadow-none h-full">
+              {/* Mobile/Tablet Drawer Header */}
+              <div className="flex lg:hidden items-center justify-between px-3 h-12 border-b border-[#E5E3DC] bg-[#F4F3EF] shrink-0">
+                <div className="flex items-center gap-0.5 bg-[#E4E1D8]/70 p-0.5 rounded-lg">
                   {(
                     [
                       { id: "files", label: "Files", icon: FolderCode },
@@ -310,27 +302,23 @@ export default function WorkstationPage() {
                         key={t.id}
                         type="button"
                         onClick={() => setRightTab(t.id)}
-                        className={`px-2.5 py-1 text-xs rounded-lg font-medium flex items-center gap-1 cursor-pointer ${
-                          active
-                            ? "bg-white text-stone-900 shadow-2xs font-semibold"
-                            : "text-stone-600"
+                        className={`px-2.5 py-1 text-xs rounded-md font-medium flex items-center gap-1 ${
+                          active ? "bg-white text-[#18181B] shadow-2xs" : "text-[#52525B]"
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5" />
+                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.label}</span>
                       </button>
                     );
                   })}
                 </div>
 
-                <button
-                  type="button"
+                <IconButton
+                  size="sm"
+                  label="Close workspace panel"
                   onClick={() => setIsRightPanelOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-stone-200 text-stone-500 cursor-pointer"
-                  aria-label="Close workspace panel"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                  icon={<X className="w-4 h-4" aria-hidden="true" />}
+                />
               </div>
 
               <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
@@ -338,11 +326,24 @@ export default function WorkstationPage() {
                   <div className="flex flex-col h-full">
                     <FileTree />
                     {selectedFile && selectedFileContent !== null && (
-                      <div className="border-t border-stone-200 p-3 max-h-56 overflow-y-auto bg-stone-900 font-mono text-xs text-stone-200 shrink-0">
-                        <div className="text-stone-400 font-semibold mb-1 truncate">
-                          {selectedFile}
+                      <div className="border-t border-[#3F3F46] bg-[#18181B] text-[#F4F4F5] shrink-0 flex flex-col max-h-60">
+                        <div className="px-3 h-8 bg-[#27272A] border-b border-[#3F3F46] flex items-center justify-between gap-2 shrink-0">
+                          <span className="font-mono text-[11px] text-[#D4D4D8] truncate">
+                            {selectedFile}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedFile(null, null)}
+                            aria-label="Close file preview"
+                            title="Close file preview"
+                            className="p-1 rounded text-[#A1A1AA] hover:text-white hover:bg-[#3F3F46]"
+                          >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
                         </div>
-                        <pre className="whitespace-pre-wrap">{selectedFileContent}</pre>
+                        <pre className="p-3 overflow-auto font-mono text-xs leading-5 tabular-nums whitespace-pre">
+                          {selectedFileContent}
+                        </pre>
                       </div>
                     )}
                   </div>

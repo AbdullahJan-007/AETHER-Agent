@@ -9,6 +9,12 @@ import { toast } from "sonner";
 
 const LOCAL_STORAGE_KEY = "aether:conversations:v1";
 
+function isLocalhostClient(): boolean {
+  if (typeof window === "undefined") return false;
+  const h = window.location.hostname.toLowerCase();
+  return h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "[::1]";
+}
+
 function readBrowserConversations(): Record<string, ConversationRecord> {
   if (typeof window === "undefined") return {};
   try {
@@ -58,22 +64,25 @@ export function useConversations() {
       }
     }
 
-    try {
-      const res = await fetch("/api/conversations");
-      const data = await res.json();
-      if (data.success && Array.isArray(data.conversations)) {
-        for (const srv of data.conversations as ConversationSummary[]) {
-          const existing = merged.get(srv.id);
-          if (
-            !existing ||
-            new Date(srv.updatedAt).getTime() > new Date(existing.updatedAt).getTime()
-          ) {
-            merged.set(srv.id, srv);
+    // INV-01: Only sync with localhost disk store; cloud mode is 100% browser-private
+    if (isLocalhostClient()) {
+      try {
+        const res = await fetch("/api/conversations");
+        const data = await res.json();
+        if (data.success && Array.isArray(data.conversations)) {
+          for (const srv of data.conversations as ConversationSummary[]) {
+            const existing = merged.get(srv.id);
+            if (
+              !existing ||
+              new Date(srv.updatedAt).getTime() > new Date(existing.updatedAt).getTime()
+            ) {
+              merged.set(srv.id, srv);
+            }
           }
         }
+      } catch {
+        // Offline fallback: rely on browser localStorage
       }
-    } catch {
-      // Offline or serverless fallback: rely on browser localStorage
     }
 
     const sorted = Array.from(merged.values()).sort(

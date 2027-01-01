@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FsAdapter, PatchEngine } from "@/lib/workspace";
 import { SecretVault, PathGuard } from "@/lib/security";
-import { validateLocalRequest } from "@/lib/security/proxy";
+import { blockInCloudMode, validateLocalRequest } from "@/lib/security/proxy";
 
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
+  const cloudBlock = blockInCloudMode("/api/workspace");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(req);
   if (!security.allowed) return security.response!;
   try {
@@ -54,6 +56,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const cloudBlock = blockInCloudMode("/api/workspace");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(req);
   if (!security.allowed) return security.response!;
   try {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { validateLocalRequest } from "@/lib/security/proxy";
+import { blockInCloudMode, validateLocalRequest } from "@/lib/security/proxy";
 import { ConversationStore } from "@/lib/history/conversation-store";
 
 export const runtime = "nodejs";
@@ -9,6 +9,8 @@ interface Params {
 }
 
 export async function GET(request: Request, { params }: Params) {
+  const cloudBlock = blockInCloudMode("/api/conversations/[id]");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(request);
   if (!security.allowed) return security.response!;
 
@@ -30,6 +32,8 @@ export async function GET(request: Request, { params }: Params) {
 }
 
 export async function PUT(request: Request, { params }: Params) {
+  const cloudBlock = blockInCloudMode("/api/conversations/[id]");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(request);
   if (!security.allowed) return security.response!;
 
@@ -63,6 +67,8 @@ export async function PUT(request: Request, { params }: Params) {
 }
 
 export async function DELETE(request: Request, { params }: Params) {
+  const cloudBlock = blockInCloudMode("/api/conversations/[id]");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(request);
   if (!security.allowed) return security.response!;
 

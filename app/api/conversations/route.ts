@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { validateLocalRequest } from "@/lib/security/proxy";
+import { blockInCloudMode, validateLocalRequest } from "@/lib/security/proxy";
 import { ConversationStore } from "@/lib/history/conversation-store";
 import type { ConversationRecord } from "@/lib/types/conversation";
 
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
+  const cloudBlock = blockInCloudMode("/api/conversations");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(request);
   if (!security.allowed) return security.response!;
 
@@ -19,6 +21,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const cloudBlock = blockInCloudMode("/api/conversations");
+  if (cloudBlock) return cloudBlock;
   const security = validateLocalRequest(request);
   if (!security.allowed) return security.response!;
 

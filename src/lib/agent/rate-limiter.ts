@@ -1,9 +1,7 @@
 /**
- * Sliding-window rate limiter shared by every agent run in this process.
- *
- * Gemini's free tier rejects bursts above its per-minute quota, which wastes
- * a request and forces a retry. Waiting locally is cheaper and keeps long
- * agent runs moving instead of failing halfway.
+ * Sliding-window rate limiters for AETHER:
+ * 1. Process-wide `RateLimiter` for Gemini burst smoothing.
+ * 2. Per-IP `IpRateLimiter` protecting the server's `GOOGLE_API_KEY` from abuse (INV-03).
  */
 export class RateLimiter {
   private readonly timestamps: number[] = [];
@@ -34,6 +32,76 @@ export class RateLimiter {
   }
 }
 
+export interface IpRateCheckResult {
+  allowed: boolean;
+  retryAfterSec: number;
+  remaining: number;
+}
+
+/**
+ * Bounded per-IP sliding-window limiter for server-key API protection.
+ */
+export class IpRateLimiter {
+  private readonly buckets = new Map<string, number[]>();
+
+  constructor(
+    private readonly maxPerMinute: number,
+    private readonly now: () => number = Date.now,
+    private readonly maxTrackedIps = 2000
+  ) {}
+
+  check(ip: string): IpRateCheckResult {
+    if (this.maxPerMinute <= 0) {
+      return { allowed: true, retryAfterSec: 0, remaining: Number.POSITIVE_INFINITY };
+    }
+
+    const key = (ip || "unknown").trim().toLowerCase();
+    const current = this.now();
+    const list = this.buckets.get(key) || [];
+
+    while (list.length > 0 && current - list[0] >= 60_000) {
+      list.shift();
+    }
+
+    if (list.length >= this.maxPerMinute) {
+      const retryAfterMs = Math.max(1000, 60_000 - (current - list[0]));
+      this.buckets.set(key, list);
+      return {
+        allowed: false,
+        retryAfterSec: Math.ceil(retryAfterMs / 1000),
+        remaining: 0,
+      };
+    }
+
+    if (!this.buckets.has(key) && this.buckets.size >= this.maxTrackedIps) {
+      const oldestIp = this.buckets.keys().next().value;
+      if (oldestIp !== undefined) this.buckets.delete(oldestIp);
+    }
+
+    list.push(current);
+    this.buckets.set(key, list);
+
+    return {
+      allowed: true,
+      retryAfterSec: 0,
+      remaining: Math.max(0, this.maxPerMinute - list.length),
+    };
+  }
+}
+
+export function extractClientIp(request: Request): string {
+  const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp) return vercelIp;
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return "127.0.0.1";
+}
+
 function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) {
     throw new DOMException("The operation was aborted.", "AbortError");
@@ -59,6 +127,7 @@ function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 let shared: { rpm: number; limiter: RateLimiter } | null = null;
+let sharedIpLimiter: { rpm: number; limiter: IpRateLimiter } | null = null;
 
 /** Process-wide limiter; rebuilt if the configured RPM changes. */
 export function getSharedRateLimiter(rpm: number): RateLimiter {
@@ -66,4 +135,15 @@ export function getSharedRateLimiter(rpm: number): RateLimiter {
     shared = { rpm, limiter: new RateLimiter(rpm) };
   }
   return shared.limiter;
+}
+
+/** Per-IP limiter protecting server-key quota (defaults to 15 RPM per IP). */
+export function getSharedIpRateLimiter(): IpRateLimiter {
+  const raw = process.env.AETHER_IP_RPM;
+  const parsed = raw ? Number.parseInt(raw, 10) : 15;
+  const rpm = Number.isFinite(parsed) && parsed >= 0 ? parsed : 15;
+  if (!sharedIpLimiter || sharedIpLimiter.rpm !== rpm) {
+    sharedIpLimiter = { rpm, limiter: new IpRateLimiter(rpm) };
+  }
+  return sharedIpLimiter.limiter;
 }
